@@ -559,6 +559,7 @@ def lyapunov_from_system(
 
     1. The Lyapunov equation is satisfied (entry-by-entry)
     2. ``P`` is positive definite (all leading principal minors > 0)
+    3. ``Q`` is positive semi-definite (all 2^n - 1 principal minors >= 0)
 
     This is the non-trivial version: the engineer provides ``A`` and
     gets back a complete stability certificate with a constructed
@@ -571,16 +572,20 @@ def lyapunov_from_system(
     A:
         System matrix (n x n). Must be Hurwitz (all eigenvalues Re < 0).
     Q:
-        Positive definite dissipation matrix. Defaults to identity.
+        Positive semi-definite dissipation matrix (must be symmetric).
+        Defaults to identity.
 
     Raises
     ------
     ValueError
-        If the Lyapunov equation has no solution (system may be unstable).
+        If ``Q`` is not square and symmetric, if the Lyapunov equation
+        has no solution (system may be unstable), or if any verification
+        step fails.
     """
     n = A.shape[0]
     if Q is None:
         Q = sympy.eye(n)
+    require_symmetric(Q, "Q")
 
     # Construct symbolic symmetric P
     p_syms = {}
@@ -606,13 +611,19 @@ def lyapunov_from_system(
     P_solved = P_sym.subs(solution)
     with evaluation():
         P_simplified = sympy.simplify(P_solved)
+    p_minors = principal_minors(P_simplified, leading_only=True)
+    q_minors = principal_minors(Q)
 
-    # Build proof: Lyapunov equation + positive definiteness
+    # Build proof: Lyapunov equation + definiteness of P and Q
     hyp = axiom_set.hypothesis(
         "lyapunov_constructed",
-        expr=sympy.Eq(
-            sympy.trace((A.T * P_simplified + P_simplified * A + Q) ** 2),
-            0,
+        expr=sympy.And(
+            sympy.Eq(
+                sympy.trace((A.T * P_simplified + P_simplified * A + Q) ** 2),
+                0,
+            ),
+            *[m > 0 for _, m in p_minors],
+            *[sympy.Ge(m, 0) for _, m in q_minors],
         ),
         description="Constructed Lyapunov function proves stability",
     )
@@ -621,7 +632,10 @@ def lyapunov_from_system(
         axiom_set,
         hyp.name,
         name="lyapunov_construction_proof",
-        claim="Lyapunov equation solved and P verified positive definite",
+        claim=(
+            "Lyapunov equation solved, P verified positive definite, "
+            "Q verified positive semi-definite"
+        ),
     )
 
     # Lemma group 1: Lyapunov equation satisfied
@@ -640,20 +654,27 @@ def lyapunov_from_system(
 
     # Lemma group 2: P is positive definite
     # Sylvester's criterion: all leading principal minors > 0
-    for k in range(1, n + 1):
-        minor = P_simplified[:k, :k].det()
-        with evaluation():
-            minor_simplified = sympy.simplify(minor)
+    for idx, minor in p_minors:
+        k = len(idx)
         builder = builder.lemma(
             f"P_minor_{k}_positive",
             LemmaKind.QUERY,
-            expr=sympy.Q.positive(minor_simplified),
+            expr=sympy.Q.positive(minor),
             assumptions={
                 sym.name: {"positive": True}
-                for sym in minor_simplified.free_symbols
+                for sym in minor.free_symbols
                 if hasattr(sym, "name")
             },
             description=f"Leading principal minor of order {k} > 0",
+        )
+
+    # Lemma group 3: Q is positive semi-definite (all principal minors >= 0)
+    for idx, minor in q_minors:
+        builder = builder.lemma(
+            f"Q_minor_{minor_label(idx)}_nonneg",
+            LemmaKind.QUERY,
+            expr=sympy.Q.nonnegative(minor),
+            description=f"Principal minor of Q on indices {idx} >= 0",
         )
 
     script = builder.build()

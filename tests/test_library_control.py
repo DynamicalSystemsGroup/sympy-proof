@@ -537,8 +537,8 @@ class TestLyapunovFromSystem:
         )
         bundle = lyapunov_from_system(axioms, A)
         assert bundle.bundle_hash
-        # Should have 4 Lyapunov eq lemmas + 2 positive definiteness lemmas
-        assert len(bundle.proof.lemmas) == 6
+        # 4 Lyapunov eq lemmas + 2 leading minors of P + 3 principal minors of Q
+        assert len(bundle.proof.lemmas) == 9
 
 
 # ===================================================================
