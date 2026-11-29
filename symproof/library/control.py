@@ -23,6 +23,11 @@ import sympy
 from symproof.builder import ProofBuilder
 from symproof.bundle import seal
 from symproof.evaluation import evaluation
+from symproof.library._matrix import (
+    minor_label,
+    principal_minors,
+    require_symmetric,
+)
 from symproof.models import AxiomSet, LemmaKind, ProofBundle
 
 # ===================================================================
@@ -185,8 +190,12 @@ def lyapunov_stability(
     ``dx/dt = Ax`` is stable.
 
     Verification steps:
-    1. Compute the Lyapunov residual ``L = A^T P + P A + Q``
-    2. Verify every entry of ``L`` is zero
+    1. Compute the Lyapunov residual ``L = A^T P + P A + Q`` and verify
+       every entry is zero
+    2. Verify ``P`` is positive definite: all leading principal minors
+       > 0 (Sylvester's criterion)
+    3. Verify ``Q`` is positive semi-definite: all 2^n - 1 principal
+       minors >= 0
 
     Parameters
     ----------
@@ -195,24 +204,40 @@ def lyapunov_stability(
     A:
         System matrix (n x n).
     P:
-        Candidate Lyapunov matrix (n x n, must be positive definite).
+        Candidate Lyapunov matrix (n x n, symmetric, must be positive
+        definite).
     Q:
-        Dissipation matrix (n x n, positive semi-definite).
+        Dissipation matrix (n x n, symmetric, must be positive
+        semi-definite).
+
+    Raises
+    ------
+    ValueError
+        If ``P`` or ``Q`` is not square and symmetric, or if any
+        verification step fails.
     """
+    require_symmetric(P, "P")
+    require_symmetric(Q, "Q")
     L = A.T * P + P * A + Q
     n = A.shape[0]
+    p_minors = principal_minors(P, leading_only=True)
+    q_minors = principal_minors(Q)
 
     hyp = axiom_set.hypothesis(
         "lyapunov_equation_satisfied",
-        expr=sympy.Eq(sympy.trace(L * L.T), 0),
-        description="A^T P + P A + Q = 0 (Lyapunov equation)",
+        expr=sympy.And(
+            sympy.Eq(sympy.trace(L * L.T), 0),
+            *[m > 0 for _, m in p_minors],
+            *[sympy.Ge(m, 0) for _, m in q_minors],
+        ),
+        description="A^T P + P A + Q = 0 with P > 0 and Q >= 0",
     )
 
     builder = ProofBuilder(
         axiom_set,
         hyp.name,
         name="lyapunov_stability_proof",
-        claim="Lyapunov equation A^T P + P A + Q = 0 holds",
+        claim="Lyapunov equation holds, P positive definite, Q positive semi-definite",
     )
 
     # Verify each entry of the residual matrix is zero
@@ -234,6 +259,24 @@ def lyapunov_stability(
                 ),
                 description=f"Residual entry ({i},{j}) = 0",
             )
+
+    # P positive definite: leading principal minors > 0
+    for idx, minor in p_minors:
+        builder = builder.lemma(
+            f"P_lead_minor_{len(idx)}_positive",
+            LemmaKind.QUERY,
+            expr=sympy.Q.positive(minor),
+            description=f"Leading principal minor of P of order {len(idx)} > 0",
+        )
+
+    # Q positive semi-definite: all principal minors >= 0
+    for idx, minor in q_minors:
+        builder = builder.lemma(
+            f"Q_minor_{minor_label(idx)}_nonneg",
+            LemmaKind.QUERY,
+            expr=sympy.Q.nonnegative(minor),
+            description=f"Principal minor of Q on indices {idx} >= 0",
+        )
 
     script = builder.build()
     return seal(axiom_set, hyp, script)

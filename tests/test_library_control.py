@@ -208,8 +208,8 @@ class TestLyapunovStability:
         )
         bundle = lyapunov_stability(axioms, A, P, Q_simplified)
         assert bundle.bundle_hash
-        # Should have 4 lemmas (2x2 matrix, one per entry)
-        assert len(bundle.proof.lemmas) == 4
+        # 4 residual entries + 2 leading minors of P + 3 principal minors of Q
+        assert len(bundle.proof.lemmas) == 9
 
     TRIVIAL = AxiomSet(
         name="trivial", axioms=(Axiom(name="t", expr=sympy.Eq(1, 1)),)
