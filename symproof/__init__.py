@@ -4,13 +4,13 @@ __version__ = "0.1.0"
 
 from symproof.builder import ProofBuilder
 from symproof.bundle import ContradictionError, check_consistency, disprove, seal
-from symproof.evaluation import evaluation, unevaluated
 from symproof.composite import (
     CompositeType,
     FixedPointType,
     ReservePairType,
     make_axiom_set,
 )
+from symproof.evaluation import evaluation, unevaluated
 from symproof.hashing import hash_axiom_set, hash_bundle, hash_disproof, hash_proof
 from symproof.models import (
     Axiom,

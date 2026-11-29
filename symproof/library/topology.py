@@ -29,7 +29,6 @@ from symproof.bundle import seal
 from symproof.evaluation import evaluation
 from symproof.models import AxiomSet, LemmaKind, ProofBundle
 
-
 # ===================================================================
 # Set properties
 # ===================================================================
