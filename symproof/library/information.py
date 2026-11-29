@@ -282,7 +282,7 @@ def kl_divergence(
         q_total = sympy.simplify(sum(q_probs))
 
         terms = []
-        for p, q in zip(p_probs, q_probs):
+        for p, q in zip(p_probs, q_probs, strict=True):
             if p == 0:
                 continue
             if q == 0:

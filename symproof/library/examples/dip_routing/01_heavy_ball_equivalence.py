@@ -180,7 +180,7 @@ bundle = seal(axioms, hypothesis, script)
 
 # ─── Output ─────────────────────────────────────────────────────
 print("Lemma 1: DIP recurrence ↔ heavy ball equivalence")
-print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 25–26")
+print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 25-26")
 print()
 print("  DIP recurrence (eq. 25):")
 print("    lambda_{t+1} = alpha * lambda_t + q_{t+1}")

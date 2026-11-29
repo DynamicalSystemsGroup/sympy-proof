@@ -192,7 +192,7 @@ bundle = seal(
 
 # ─── Output ─────────────────────────────────────────────────────
 print("Proposition 1 (concrete case): Lagrangian structure")
-print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 17–19, 35")
+print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 17-19, 35")
 print()
 print("  Objective:  f(r) = -(1/2)r^2 + beta*r")
 print(f"  f''(r) = {f_double_prime}  →  strongly concave (modulus 1)")

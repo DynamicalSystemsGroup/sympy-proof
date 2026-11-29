@@ -399,7 +399,7 @@ def intermediate_value(
         )
 
     # Get a specific root for the proof
-    root = list(roots)[0] if hasattr(roots, '__iter__') else roots
+    root = next(iter(roots)) if hasattr(roots, '__iter__') else roots
 
     hyp = axiom_set.hypothesis(
         "ivt_root_exists",

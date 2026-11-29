@@ -82,7 +82,7 @@ def gate_truth_table(
     )
 
     for i, vals in enumerate(product([False, True], repeat=n)):
-        assignment = dict(zip(variables, vals))
+        assignment = dict(zip(variables, vals, strict=True))
         with evaluation():
             actual = bool(expr.subs(assignment))
         expected = expected_outputs[i]
@@ -129,7 +129,7 @@ def circuit_equivalence(
     if equiv is not sympy.true:
         # Fallback: exhaustive check
         for vals in product([False, True], repeat=len(variables)):
-            assignment = dict(zip(variables, vals))
+            assignment = dict(zip(variables, vals, strict=True))
             with evaluation():
                 a_val = bool(circuit_a.subs(assignment))
                 b_val = bool(circuit_b.subs(assignment))
@@ -404,7 +404,7 @@ def boolean_entropy(
     # Count output distribution
     true_count = 0
     for vals in product([False, True], repeat=n):
-        assignment = dict(zip(variables, vals))
+        assignment = dict(zip(variables, vals, strict=True))
         with evaluation():
             if bool(expr.subs(assignment)):
                 true_count += 1

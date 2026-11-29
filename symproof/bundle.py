@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 import sympy
 
@@ -24,6 +24,8 @@ from symproof.models import (
 from symproof.serialization import canonical_srepr
 from symproof.verification import _build_q_context, verify_proof
 
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 class ContradictionError(Exception):
     """Raised when both H and ~H are proved under the same axiom set."""
@@ -179,7 +181,7 @@ def _assumption_covered_by_axiom(
         ax_srepr = canonical_srepr(axiom.expr)
 
         # Direct match (bare form or assumed-symbol form)
-        if ax_srepr == bare_srepr or ax_srepr == assumed_srepr:
+        if ax_srepr in (bare_srepr, assumed_srepr):
             return True
 
         # Skip True axioms for implication checks (can't imply anything)

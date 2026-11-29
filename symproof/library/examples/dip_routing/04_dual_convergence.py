@@ -202,7 +202,7 @@ bundle = seal(
 
 # ─── Output ─────────────────────────────────────────────────────
 print("Proposition 2: Dual variable convergence")
-print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 29–31")
+print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 29-31")
 print()
 print("  Stochastic Heavy Ball DIP (eq. 29):")
 print("    lambda_{t+1} = lambda_t - eps_t * g_t + alpha*(lambda_t - lambda_{t-1})")

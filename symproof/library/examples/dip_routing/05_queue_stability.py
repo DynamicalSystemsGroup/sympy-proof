@@ -213,7 +213,7 @@ bundle = seal(
 
 # ─── Output ─────────────────────────────────────────────────────
 print("Proposition 3 + Corollary 1: Queue stability")
-print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 33–34")
+print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 33-34")
 print()
 print("  Queue evolution: q_{t+1} = [q_t + a_t + R_in - R_out]^+")
 print("  At optimal routing: R*_out - R*_in = a_bar + xi  (grad h = 0)")
