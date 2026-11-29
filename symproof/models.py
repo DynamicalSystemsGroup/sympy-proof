@@ -13,7 +13,7 @@ from enum import StrEnum
 from typing import Any, Self
 
 import sympy
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from symproof.evaluation import evaluation
 from symproof.serialization import make_canonical_dict
@@ -382,7 +382,7 @@ class Lemma(BaseModel):
     expected: SympyExpr | None = None
     """Required for EQUALITY lemmas; the value ``expr`` must equal."""
 
-    assumptions: dict[str, dict] = {}
+    assumptions: dict[str, dict] = Field(default_factory=dict)
     """symbol_name -> SymPy assumption kwargs, e.g. ``{"x": {"positive": True}}``."""
 
     transform: dict[str, SympyExpr] | None = None
@@ -415,7 +415,7 @@ class Lemma(BaseModel):
     Required when ``kind == INFERENCE``.
     """
 
-    depends_on: list[str] = []
+    depends_on: list[str] = Field(default_factory=list)
     """Names of prior lemmas whose results this lemma logically depends on."""
 
     description: str = ""
