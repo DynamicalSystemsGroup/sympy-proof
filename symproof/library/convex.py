@@ -6,7 +6,7 @@ formulation and CVXPY/Mosek/Gurobi.
 
 Building blocks
     ``convex_scalar`` — f''(x) >= 0
-    ``convex_hessian`` — Hessian PSD via Sylvester's criterion
+    ``convex_hessian`` — Hessian PSD via all principal minors
     ``strongly_convex`` — min eigenvalue of Hessian >= m > 0
     ``conjugate_function`` — compute f* and verify convexity
 
@@ -24,6 +24,7 @@ import sympy
 from symproof.builder import ProofBuilder
 from symproof.bundle import seal
 from symproof.evaluation import evaluation
+from symproof.library._matrix import minor_label, principal_minors
 from symproof.models import AxiomSet, LemmaKind, ProofBundle
 
 # ===================================================================
@@ -88,9 +89,9 @@ def convex_hessian(
 ) -> ProofBundle:
     """Prove convexity via Hessian positive semi-definiteness.
 
-    Computes the Hessian of ``f`` w.r.t. ``variables`` and checks
-    all leading principal minors are nonnegative (Sylvester's criterion
-    for PSD).
+    Computes the Hessian of ``f`` w.r.t. ``variables`` and checks that
+    all 2^n - 1 principal minors are nonnegative, which characterises
+    positive semi-definiteness for a symmetric matrix.
 
     Works well for functions up to ~4 variables.  For larger problems,
     consider decomposing via ``convex_sum`` or ``convex_composition``.
@@ -109,30 +110,28 @@ def convex_hessian(
     asm = assumptions or {}
     n = len(variables)
     H = sympy.hessian(f, variables)
+    minors = principal_minors(H)
 
     hyp = axiom_set.hypothesis(
         "hessian_psd",
-        expr=sympy.Ge(H.det(), 0),
-        description="Hessian of f is PSD (f is convex)",
+        expr=sympy.And(*[sympy.Ge(m, 0) for _, m in minors]),
+        description="Hessian of f is PSD (all principal minors >= 0)",
     )
 
     builder = ProofBuilder(
         axiom_set,
         hyp.name,
         name="hessian_psd_proof",
-        claim=f"Hessian PSD via Sylvester's criterion ({n} variables)",
+        claim=f"Hessian PSD via all {len(minors)} principal minors ({n} variables)",
     )
 
-    for k in range(1, n + 1):
-        with evaluation():
-            minor = sympy.simplify(H[:k, :k].det())
+    for idx, minor in minors:
         builder = builder.lemma(
-            f"minor_{k}_nonneg",
+            f"minor_{minor_label(idx)}_nonneg",
             LemmaKind.QUERY,
             expr=sympy.Q.nonnegative(minor),
             assumptions=asm,
-            depends_on=[f"minor_{k - 1}_nonneg"] if k > 1 else [],
-            description=f"Leading principal minor of order {k} >= 0",
+            description=f"Principal minor on indices {idx} >= 0",
         )
 
     script = builder.build()
