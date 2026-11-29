@@ -7,7 +7,7 @@ name = "symproof"
 dynamic = ["version"]
 description = "Deterministic proof writing with SymPy — declare axioms, hypotheses, and build reproducible hashed proofs."
 readme = "README.md"
-license = "MIT"
+license = "Apache-2.0"
 requires-python = ">=3.12"
 keywords = ["sympy", "proof", "formal-verification", "symbolic-math", "deterministic", "hashing"]
 dependencies = [
