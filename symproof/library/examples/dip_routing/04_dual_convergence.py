@@ -99,7 +99,12 @@ axioms = AxiomSet(
             name="concavity_descent",
             expr=sympy.S.true,
             inherited=True,
-            citation=Citation(source="Standard result; see Boyd & Vandenberghe, Convex Optimization, 2004"),
+            citation=Citation(
+                source=(
+                    "Standard result; see Boyd & Vandenberghe, "
+                    "Convex Optimization, 2004"
+                )
+            ),
             description=(
                 "For concave h with Lipschitz gradient, one stochastic step "
                 "satisfies E[V_{t+1}] <= V_t - eps*||grad||^2 + eps^2*gamma^2. "
@@ -110,7 +115,12 @@ axioms = AxiomSet(
             name="robbins_siegmund",
             expr=sympy.S.true,
             inherited=True,
-            citation=Citation(source="Robbins & Siegmund 1971, A convergence theorem for nonnegative almost supermartingales"),
+            citation=Citation(
+                source=(
+                    "Robbins & Siegmund 1971, A convergence theorem for "
+                    "nonnegative almost supermartingales"
+                )
+            ),
             description=(
                 "Robbins-Siegmund: nonneg stochastic process with summable "
                 "negative drift converges a.s. "
@@ -122,14 +132,20 @@ axioms = AxiomSet(
             expr=sympy.Symbol("V_0") >= 0,
             inherited=True,
             citation=Citation(source="Flam 2004, Optimization under uncertainty using momentum"),
-            description="Initial optimality gap V_0 >= 0. Required by Flam's convergence.",
+            description=(
+                "Initial optimality gap V_0 >= 0. "
+                "Required by Flam's convergence."
+            ),
         ),
         Axiom(
             name="gradient_squared_nonneg",
             expr=sympy.Symbol("g_sq") >= 0,
             inherited=True,
             citation=Citation(source="Squared norm is nonnegative by definition"),
-            description="Squared gradient norm ||grad h||^2 >= 0. Required by Flam's convergence.",
+            description=(
+                "Squared gradient norm ||grad h||^2 >= 0. "
+                "Required by Flam's convergence."
+            ),
         ),
     ),
 )

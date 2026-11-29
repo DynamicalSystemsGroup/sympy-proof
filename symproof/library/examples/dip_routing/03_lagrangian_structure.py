@@ -92,7 +92,10 @@ axioms = AxiomSet(
         Axiom(
             name="beta_positive",
             expr=beta > 0,
-            description="Linear coefficient beta > 0 (reward for routing to destination).",
+            description=(
+                "Linear coefficient beta > 0 "
+                "(reward for routing to destination)."
+            ),
         ),
         Axiom(
             name="rate_nonneg",

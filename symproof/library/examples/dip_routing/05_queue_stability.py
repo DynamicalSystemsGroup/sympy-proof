@@ -111,14 +111,24 @@ axioms = AxiomSet(
             name="process_nonneg",
             expr=sympy.Symbol("Y_0") >= 0,
             inherited=True,
-            citation=Citation(source="Solo & Kong 1995, Adaptive Signal Processing Algorithms, Thm E.7.4"),
+            citation=Citation(
+                source=(
+                    "Solo & Kong 1995, Adaptive Signal Processing Algorithms, "
+                    "Thm E.7.4"
+                )
+            ),
             description="The process Y_t is nonnegative. Required by Solo-Kong.",
         ),
         Axiom(
             name="descent_per_step",
             expr=delta > 0,
             inherited=True,
-            citation=Citation(source="Solo & Kong 1995, Adaptive Signal Processing Algorithms, Thm E.7.4"),
+            citation=Citation(
+                source=(
+                    "Solo & Kong 1995, Adaptive Signal Processing Algorithms, "
+                    "Thm E.7.4"
+                )
+            ),
             description=(
                 "Each step decreases the process by at least delta > 0. "
                 "Required by Solo-Kong."
@@ -128,7 +138,12 @@ axioms = AxiomSet(
             name="borel_cantelli_extension",
             expr=sympy.S.true,
             inherited=True,
-            citation=Citation(source="Borel-Cantelli lemma; see Billingsley, Probability and Measure, 1995"),
+            citation=Citation(
+                source=(
+                    "Borel-Cantelli lemma; see Billingsley, "
+                    "Probability and Measure, 1995"
+                )
+            ),
             description=(
                 "Borel-Cantelli: finite-time return from any starting point "
                 "implies lim inf = 0 a.s. Required by Solo-Kong."

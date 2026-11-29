@@ -70,7 +70,10 @@ axioms = AxiomSet(
         Axiom(
             name="recurrence_at_t1",
             expr=sympy.Eq(lam_t1, alpha * lam_t + q_t1),
-            description="DIP update at time t+1: lambda_{t+1} = alpha * lambda_t + q_{t+1}",
+            description=(
+                "DIP update at time t+1: "
+                "lambda_{t+1} = alpha * lambda_t + q_{t+1}"
+            ),
         ),
         Axiom(
             name="queue_change_def",

@@ -297,7 +297,10 @@ def shm_energy_conservation(
     hyp = axiom_set.hypothesis(
         "shm_energy_constant",
         expr=sympy.Eq(dE_dt, 0),
-        description="Total energy E = KE + PE is constant along SHM trajectories (using omega^2 = k/m)",
+        description=(
+            "Total energy E = KE + PE is constant along SHM trajectories "
+            "(using omega^2 = k/m)"
+        ),
     )
 
     script = (

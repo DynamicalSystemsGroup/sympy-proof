@@ -461,7 +461,10 @@ def lp_optimal(
             expr=sympy.S.true,
             depends_on=["primal_feasible", "dual_feasible", "strong_duality"],
             rule="LP strong duality theorem",
-            description="Primal feasible + dual feasible + zero duality gap => x* is optimal.",
+            description=(
+                "Primal feasible + dual feasible + zero duality gap "
+                "=> x* is optimal."
+            ),
         )
         .build()
     )

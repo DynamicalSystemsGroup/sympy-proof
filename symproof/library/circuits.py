@@ -71,7 +71,10 @@ def gate_truth_table(
     hyp = axiom_set.hypothesis(
         "truth_table_matches",
         expr=sympy.S.true,
-        description=f"Boolean expression matches expected truth table ({n} variables, {2**n} rows)",
+        description=(
+            f"Boolean expression matches expected truth table "
+            f"({n} variables, {2**n} rows)"
+        ),
     )
 
     builder = ProofBuilder(
@@ -142,7 +145,10 @@ def circuit_equivalence(
     hyp = axiom_set.hypothesis(
         "circuits_equivalent",
         expr=sympy.S.true,
-        description=f"Circuits are functionally equivalent over {len(variables)} variables",
+        description=(
+            f"Circuits are functionally equivalent over "
+            f"{len(variables)} variables"
+        ),
     )
 
     script = (
@@ -160,7 +166,10 @@ def circuit_equivalence(
             description=(
                 f"simplify_logic(Equivalent(A, B)) = {equiv}"
                 if equiv is sympy.true
-                else f"Exhaustive truth table comparison: all {2**len(variables)} rows match"
+                else (
+                    f"Exhaustive truth table comparison: all "
+                    f"{2**len(variables)} rows match"
+                )
             ),
         )
         .build()
