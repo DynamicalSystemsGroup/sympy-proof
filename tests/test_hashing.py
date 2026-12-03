@@ -7,7 +7,7 @@ import json
 
 import sympy
 
-from symproof import hash_axiom_set, hash_proof
+from symproof import AxiomSet, hash_axiom_set, hash_proof
 from symproof.hashing import _serialize_for_hash
 
 
@@ -89,3 +89,12 @@ class TestSerializeForHash:
         d = {"expr": sympy.Symbol("x") ** 2}
         s = _serialize_for_hash(d)
         assert isinstance(s, str)
+
+
+class TestAxiomOrderIndependence:
+    def test_hash_independent_of_axiom_order(self, positive_reals_axioms):
+        reordered = AxiomSet(
+            name=positive_reals_axioms.name,
+            axioms=tuple(reversed(positive_reals_axioms.axioms)),
+        )
+        assert hash_axiom_set(reordered) == hash_axiom_set(positive_reals_axioms)
