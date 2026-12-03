@@ -158,13 +158,16 @@ class AxiomSet(BaseModel):
         return self
 
     def canonical_dict(self) -> dict:
-        """Sorted, srepr'd canonical form for hashing."""
+        """Sorted, srepr'd canonical form for hashing.
+        The axioms are sorted by name to ensure the canonical form is
+        deterministic.
+        """
         return make_canonical_dict(
             {
                 "name": self.name,
                 "axioms": [
                     self._axiom_to_canonical(a)
-                    for a in self.axioms
+                    for a in sorted(self.axioms, key=lambda a: a.name)
                 ],
             }
         )
