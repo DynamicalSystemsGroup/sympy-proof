@@ -383,3 +383,7 @@ sympy-proof sits at the validation layer of a three-layer V&V stack maintained b
 - [MSML](https://github.com/DynamicalSystemsGroup/MSML) — Mathematical Specification Modeling Language. Authoring environment for the formulas sympy-proof verifies.
 - [gds-core](https://github.com/DynamicalSystemsGroup/gds-core) — Generalized Dynamical Systems simulation runtime. Numerical-simulation layer; consumes the same models sympy-proof proves properties about.
 - [dynamical-block-diagrams](https://github.com/DynamicalSystemsGroup/dynamical-block-diagrams) — Diagrammatic notation for dynamical systems; supports both specification and exposition.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
