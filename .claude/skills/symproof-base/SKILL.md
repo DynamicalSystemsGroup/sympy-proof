@@ -21,6 +21,14 @@ Each proof is sealed independently with its own hash. The hashes go into a **req
 
 Composition via `import_bundle` is for when one property LOGICALLY DEPENDS on another (e.g., uniqueness depends on strict convexity). It is NOT for bundling unrelated properties together. If stability and controllability are independent properties, prove them separately.
 
+## Positioning: business-casual verification, not a proof assistant
+
+symproof does validation-oriented, "business-casual" verification: interpretable lemma chains, explicit assumption sets, and expressions that stay plain SymPy (so they `lambdify` into numpy for simulation). Its checks rely on SymPy's computer algebra (`simplify`/`ask`/`refine`), not on a trusted kernel, and `INFERENCE` lemmas are checked only structurally. When describing results:
+
+- Say "sealed under axioms X" or "validated under assumptions X". Never say "formally verified" or "machine-checked".
+- Surface the advisories. They mark the steps where the evidence is weaker.
+- When the user needs certainty (publication-grade, safety-critical), point them to an interactive theorem prover (e.g. Lean, Coq/Rocq, Isabelle). Treat the sealed axiom set and lemma chain as the statement to formalize there. A theorem proved in a proof assistant can enter symproof as a cited external axiom (`expr=sympy.S.true`, `citation=Citation(...)`), with its hypotheses as `inherited=True` axioms.
+
 **symproof covers the symbolic analysis layer only.** It does not replace simulation (Monte Carlo, HIL) or code verification (static analysis, formal methods). A complete V&V program needs all three layers, with symproof's proof hashes linking the symbolic layer to the requirements alongside simulation results and audit findings.
 
 ## Evidence chain
