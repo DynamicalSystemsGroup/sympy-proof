@@ -4,7 +4,7 @@
 
 Declare axioms, bind hypotheses, build lemma chains, and seal reproducible hashed proof bundles. Every sealed proof gets a deterministic SHA-256 hash — same inputs, same hash, every time.
 
-Maintained by Dynamical Systems Group. Complements [MSML](https://github.com/DynamicalSystemsGroup/MSML) (mathematical specification authoring) and [gds-core](https://github.com/DynamicalSystemsGroup/gds-core) (simulation runtime). Together they form a three-layer V&V stack: specify, simulate, prove.
+Maintained by Dynamical Systems Group. sympy-proof is the symbolic layer of a toolchain that also includes SysML v2 models on [OpenMBEE](https://www.openmbee.org/) (system specification and requirements), scientific Python (numerical and discrete-event simulation), and [tradespace](https://github.com/DynamicalSystemsGroup/tradespace) (learning the shape of a design trade space). Together they cover specify, explore, simulate, prove.
 
 ## Why symproof: business-casual verification
 
@@ -457,11 +457,12 @@ These design commitments reflect DSG's broader posture on V&V for high-consequen
 
 ## Related work at DSG
 
-sympy-proof sits at the validation layer of a three-layer V&V stack maintained by Dynamical Systems Group:
+sympy-proof is the symbolic validation layer in the toolchain Dynamical Systems Group uses for V&V:
 
-- [MSML](https://github.com/DynamicalSystemsGroup/MSML) — Mathematical Specification Modeling Language. Authoring environment for the formulas sympy-proof verifies.
-- [gds-core](https://github.com/DynamicalSystemsGroup/gds-core) — Generalized Dynamical Systems simulation runtime. Numerical-simulation layer; consumes the same models sympy-proof proves properties about.
-- [dynamical-block-diagrams](https://github.com/DynamicalSystemsGroup/dynamical-block-diagrams) — Diagrammatic notation for dynamical systems; supports both specification and exposition.
+- **SysML v2 on [OpenMBEE](https://www.openmbee.org/)**: the specification layer. System models and requirements live here, and sealed proof-bundle hashes are the kind of evidence a requirement can trace to.
+- **Scientific Python**: the simulation layer. numpy and scipy handle numerical work, and Python tooling handles discrete-event simulation. Because sympy-proof's axioms and claims are plain SymPy expressions, they carry over via `lambdify` (see [Why symproof](#why-symproof-business-casual-verification)).
+- [tradespace](https://github.com/DynamicalSystemsGroup/tradespace): an unsupervised learning method that fits a posynomial invariant form (a sum of terms, each a product of powers of the metrics) to learn the shape of a trade space from evaluated designs.
+- [gds-core](https://github.com/DynamicalSystemsGroup/gds-core): Generalized Dynamical Systems, typed compositional specifications for complex systems.
 
 ## License
 
