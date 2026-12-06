@@ -5,11 +5,11 @@ build-backend = "hatchling.build"
 [project]
 name = "symproof"
 dynamic = ["version"]
-description = "Deterministic proof writing with SymPy — declare axioms, hypotheses, and build reproducible hashed proofs."
+description = "Business-casual verification with SymPy — interpretable, reproducible hashed proofs for validating algorithm designs; complements proof assistants."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
-keywords = ["sympy", "proof", "formal-verification", "symbolic-math", "deterministic", "hashing"]
+keywords = ["sympy", "proof", "formal-verification", "validation", "interpretability", "symbolic-math", "deterministic", "hashing"]
 dependencies = [
     "sympy>=1.12",
     "pydantic>=2.0",

@@ -1,10 +1,82 @@
 # sympy-proof
 
-Symbolic proof authoring for dynamical system specifications. SymPy-based theorem-style verification of system properties.
+**Business-casual verification for algorithm design.** Interpretable, low-friction symbolic proofs in SymPy, built for *validation* and interoperable with the numerical tools you already use. sympy-proof (`symproof` for short) is not a proof assistant; it is designed to complement one.
 
 Declare axioms, bind hypotheses, build lemma chains, and seal reproducible hashed proof bundles. Every sealed proof gets a deterministic SHA-256 hash — same inputs, same hash, every time.
 
 Maintained by Dynamical Systems Group. Complements [MSML](https://github.com/DynamicalSystemsGroup/MSML) (mathematical specification authoring) and [gds-core](https://github.com/DynamicalSystemsGroup/gds-core) (simulation runtime). Together they form a three-layer V&V stack: specify, simulate, prove.
+
+## Why symproof: business-casual verification
+
+Interest in formal verification has never been higher. Interactive theorem provers (proof assistants such as Lean, Coq/Rocq and Isabelle) are formalizing large bodies of mathematics, and AI-assisted theorem proving is making them more accessible every year. This is good news. **When certainty is the deliverable**, for example a published theorem, a cryptographic primitive or a safety-critical kernel, use a purpose-built proof assistant. For code-against-spec guarantees, use a formal verifier such as Dafny or CBMC. symproof does not try to compete with either.
+
+Yet most of the mathematics that drives engineering decisions never comes near a proof assistant. It lives in design docs, notebooks and review meetings:
+
+- an engineer derives a control law;
+- a mechanism designer argues that an invariant survives fees;
+- an analyst claims that rounding errors cancel out;
+- a researcher applies a convergence theorem to a new setting.
+
+Formalizing all of that costs too much, so in practice it gets no checking beyond *"looks right to me."* **symproof works in the gap between kernel-checked certainty and nothing at all.**
+
+In that gap the bottleneck is *understanding*, not certainty. The expensive failures catalogued below (Therac-25, Mars Climate Orbiter, 737 MAX MCAS, and the hidden-axiom failures) were not true theorems that someone forgot to prove. They were wrong designs and unstated assumptions. Catching them takes a tool that people will actually use during design: one that makes the math legible, explains why it fails, and fits into the numerical workflow already in place. We call this **business-casual verification**: rigorous enough to catch the mistakes that matter, and light enough that people actually do it.
+
+| | Proof assistants / formal verifiers (e.g. Lean, Coq/Rocq, Isabelle, Dafny) | symproof |
+|---|---|---|
+| **Question** | Is this statement certainly true? Does this code meet its spec? | Is this the right design, and what exactly does it assume? |
+| **Trust basis** | A small trusted kernel checks every inference | SymPy's computer algebra, with advisories flagging the weaker steps; a reproducible SHA-256 hash |
+| **Cost** | High: formalize the statement and everything it depends on, in a dedicated language | Low: write the SymPy you would have written anyway |
+| **Output** | A machine-checked proof term | A readable lemma chain, a named assumption set, a hash, and LaTeX |
+| **Primary reader** | The checker, and experts in the tool | Designers, reviewers, auditors, stakeholders |
+| **Neighbors** | Other formal libraries | numpy, scipy, simulation, notebooks |
+
+Three properties follow from this positioning:
+
+**Interpretable.** A proof is a short chain of named lemmas over a named set of axioms, which a reviewer can read without learning a new language. Every sealed bundle's advisories list the full assumption set (posited, inherited and external, with citations). [`examples/06_latex_export.py`](examples/06_latex_export.py) renders the same bundle as LaTeX for a design review or paper, with the hash in the footer.
+
+**Builds intuition.** Failures teach you something. When `seal()` refuses a proof, it tells you *which* assumption carried the load: a symbol declared `positive=True` with no matching axiom, or a cited theorem whose preconditions you never declared. Proving things in symproof is a way to find out what your design depends on. The [conviction-voting notebook](examples/conviction_voting.ipynb) walks through this, including two failure-and-fix moments.
+
+**Low friction and interoperable.** It is plain Python and plain SymPy. The expressions you prove things about are the same objects you simulate, so a proven claim and its axioms `lambdify` straight into numpy (requires `numpy`, which symproof itself does not depend on):
+
+```python
+import numpy as np
+
+# Continuing the Quick Start below: same symbols, same axioms, same hypothesis
+claim     = sympy.lambdify((x, y), h.expr, "numpy")
+in_domain = sympy.lambdify((x, y), sympy.And(*(a.expr for a in axioms.axioms)), "numpy")
+
+xs, ys = np.random.default_rng(0).normal(size=(2, 100_000))
+assert claim(xs[in_domain(xs, ys)], ys[in_domain(xs, ys)]).all()  # holds wherever the axioms do
+print((~claim(xs, ys)).mean())  # ≈ 0.5 — and fails outside them, as it should
+```
+
+The symbolic layer tells you *what* must hold and *under which assumptions*. The numerical layer stress-tests those assumptions against noise, finite precision and realistic parameter ranges. Because both use the same expressions, nothing gets lost in translating between them. The conviction-voting and NQG notebooks use the same pattern for parameter calibration.
+
+### What "sealed" means (and what it doesn't)
+
+A sealed `ProofBundle` means three things:
+
+- every lemma passed SymPy's `simplify` / `ask` / `refine` (or another [verification strategy](#verification-strategies)) under the declared axioms;
+- every `seal()` guard passed: foundation coverage, falsity, consistency and load-bearing assumptions;
+- the result has a deterministic hash that anyone can reproduce.
+
+It does **not** mean that a trusted kernel checked every inference. Computer algebra uses heuristics, and SymPy has bugs. symproof is upfront about this:
+
+- Advisories flag steps that relied on weaker strategies: the `refine()` fallback, proof by contradiction, `.doit()` evaluation, or `ask()`'s assumption propagation.
+- `INFERENCE` lemmas are checked only structurally: they must name their premises and a rule, but the rule's application is not verified.
+
+Treat a sealed bundle as strong, reproducible, reviewable *evidence*, not as certainty.
+
+### Working alongside proof assistants
+
+symproof and proof assistants work well together in both directions:
+
+- **Escalation.** Validate a design in symproof first: find the assumptions that carry the load, discard the wrong formulations, settle on the claims that matter. What you end up with is an explicit axiom set and lemma chain, which is exactly the statement worth formalizing. Promote the few results that really need certainty to a proof assistant such as Lean, and record the formal proof's location in a `Citation`.
+- **Import.** A theorem already proved in a proof assistant (e.g. a Mathlib result) can enter a symproof proof as a cited external axiom, `Axiom(name="...", expr=sympy.S.true, citation=Citation(source="Mathlib: ..."))`. Its hypotheses enter as `inherited=True` axioms, so they stay visible and auditable in your setting instead of becoming hidden axioms (see [below](#hidden-axioms-the-silent-failure-mode)).
+
+This is a workflow, not an integration: symproof does not generate or consume proof-assistant code. The division of labor is the point. Business-casual verification does the exploratory, interpretive work across the many claims that decide a design. Formal verification provides certainty for the few claims that require it.
+
+The sections below explain why the validation question is the one to answer first.
 
 ## Verification vs. Validation
 
@@ -21,7 +93,7 @@ Mature fields (aerospace, medical devices, nuclear) solved this decades ago with
 | **Verification** | Did we build the thing right? (code matches spec) | Implementation bugs |
 | **Validation** | Did we build the right thing? (spec has the properties we need) | Correct code, wrong behavior |
 
-Most formal methods tools are **verification** tools — they prove code matches a specification. But if the specification is flawed, correct code still fails.
+Formal methods tools come in two kinds. Code-level formal verifiers (e.g. Dafny, CBMC) prove that code matches a specification. Interactive theorem provers (proof assistants such as Lean, Coq/Rocq and Isabelle) prove that a mathematical statement follows from its premises. Both are strong at what they do, and both take as given that the statement being checked is the right one. If the specification is flawed, correct code still fails. If the premises don't describe your system, a valid theorem still doesn't apply.
 
 **sympy-proof is primarily a validation tool.** It works at the formula level, not the code level. "Does this control law actually stabilize the plant?" is a math question. "Does rounding error accumulate in the right direction across a pipeline?" is a math question. "Does this invariant hold under the claimed parameter range?" is a math question. These are questions about whether the *design* is correct — before any code is written.
 
@@ -49,7 +121,7 @@ Each layer is necessary. None is sufficient. The expensive failures happen in th
 |---|---|---|---|
 | **Validation** (sympy-proof) | Is the math right? | Formulas have the behavioral properties designers expect | SymPy + deterministic hashing |
 | **Simulation** | Does it work in practice? | Properties hold under finite precision, noise, parameter variation | numpy, MATLAB, Monte Carlo, fuzzing |
-| **Verification** | Is the code right? | Production code matches the validated model | Static analysis, formal verification, code review |
+| **Verification** | Is the code right? | Production code matches the validated model | Static analysis, formal verification, proof assistants, code review |
 
 sympy-proof covers the first layer. It proves that the *formula* has the properties you think it has — not that the *code* implements the formula correctly, and not that the formula behaves well under conditions you haven't modeled. Crucially, it makes the assumptions explicit: every axiom in a proof bundle is a condition the design depends on. If those conditions don't hold in deployment, the proof is still valid — but the system will still fail.
 
@@ -87,6 +159,7 @@ The [satellite ADCS example](symproof/library/examples/control/04_composition.py
 - The system is robust to unmodeled dynamics → **testing** (hardware-in-the-loop, integration tests)
 - Runtime inputs stay within the proven bounds → **monitoring** (runtime checks, assertions)
 - The axioms actually hold in deployment → **domain expertise** (the proof is only as good as its assumptions)
+- The result holds with kernel-checked certainty → **interactive theorem prover / proof assistant** (e.g. Lean, Coq/Rocq, Isabelle); see [Working alongside proof assistants](#working-alongside-proof-assistants)
 
 These gaps are covered by the other layers. sympy-proof's proofs are **necessary but not sufficient** — they establish that the design is mathematically sound and its assumptions are explicit, before simulation tests it under stress and code analysis verifies the implementation.
 
@@ -141,6 +214,8 @@ The goal: an open-source verification and validation stack where symbolic proofs
 - **Falsity and consistency guards** — `seal()` rejects provably false axioms and contradictory axiom pairs. Load-bearing symbol assumptions without matching axioms are a hard error.
 - **Advisory system** — Every sealed proof reports its full assumption set (posited, inherited, external) plus SymPy limitation flags for human review.
 - **False-positive protection** — `seal()` rejects proofs where lemma assumptions contradict axioms. Axioms are authoritative.
+- **Readable by humans** — Lemma chains with named steps, an enumerated assumption report, and LaTeX export (`symproof.export.latex_bundle`) for design reviews and papers.
+- **Numerical interop** — Axioms and claims are plain SymPy expressions; `sympy.lambdify` turns them into numpy/scipy callables for simulation, calibration and dashboards.
 
 ## Install
 
@@ -352,6 +427,8 @@ sympy-proof dispatches on `LemmaKind`:
 | `INFERENCE` | Non-empty `depends_on` + non-empty `rule` | Logical conclusions from premises |
 | `COORDINATE_TRANSFORM` | Round-trip + transform + simplify | Polar/hyperbolic coordinate proofs |
 
+These strategies rely on SymPy's computer algebra, not on a trusted proof kernel. Advisories flag the weaker paths. See [What "sealed" means](#what-sealed-means-and-what-it-doesnt).
+
 ## Development
 
 ```bash
@@ -362,7 +439,7 @@ uv run ruff check symproof/
 
 ## Engineering principles encoded in this tool
 
-Five commitments shape sympy-proof's design. They are distilled from observing how high-consequence systems actually fail in industrial practice, and they generalize beyond formal-methods tooling to any V&V practice that aspires to engineered accountability.
+Six commitments shape sympy-proof's design. They are distilled from observing how high-consequence systems actually fail in industrial practice, and they generalize beyond formal-methods tooling to any V&V practice that aspires to engineered accountability.
 
 **Validation precedes verification.** The most expensive engineering failures happen not when code mismatches its specification, but when the specification itself is wrong. Most formal-methods tooling addresses the former. sympy-proof addresses the latter. Verification operates on the code after it is written; validation operates on the math before any code exists. A practice that emphasizes only verification will reliably ship correct implementations of flawed designs — exactly the failure mode that characterizes Therac-25, the Mars Climate Orbiter loss, and the Boeing 737 MAX MCAS incidents. sympy-proof's foundational design choice is to make validation the explicit, separately-tooled layer that those failure modes demand.
 
@@ -371,6 +448,8 @@ Five commitments shape sympy-proof's design. They are distilled from observing h
 **Hidden axioms are the dominant failure mode in practice.** The recurring failure pattern in engineering papers and industrial proofs is not algebraic error — it is citing a theorem without confirming its preconditions in the new setting. A controls engineer applies a stability result that requires Lipschitz continuity to a system with saturation discontinuities. A financial engineer invokes a convergence theorem requiring bounded stochastic gradients on a model with heavy-tailed noise. Both citations are correct in the abstract and wrong in the application. The `foundations=[...]` mechanism in `seal()` enforces that every assumption of every cited theorem is explicitly inherited or re-justified, making this class of failure surface at proof-construction time rather than at deployment.
 
 **Accountability is structural, not reputational.** Every sealed proof carries a deterministic SHA-256 hash. Two independent reviewers running the same proof under the same axiom set produce the same hash. That hash goes into a requirements traceability matrix alongside simulation evidence and code-audit evidence. Accountability is then *locatable*: a specific hash, traceable to specific axioms, traceable to specific human approvers. This is meaningfully different from "the team reviewed the proof." The structural form makes the accountability chain auditable by anyone — including the team's future selves at the moment of an incident review.
+
+**Rigor should be proportionate to the decision.** Not every claim needs a kernel-checked proof, and few design claims get one in practice, so the real choice is usually between lightweight checking and none. sympy-proof chooses lightweight checking that is honest about its trust basis. Use business-casual verification broadly, across the many claims that shape a design, so that assumptions surface early and cheaply. Escalate to a proof assistant for the few claims where certainty is the deliverable. Always state which standard a given result meets. A sealed bundle is reproducible evidence from a computer algebra system, its advisories say where that evidence is weaker, and it does not present itself as anything more.
 
 **Three layers of evidence are necessary; none alone is sufficient.** Symbolic proofs, numerical simulation, and code-level verification each catch failure modes the others miss. Symbolic analysis assumes exact arithmetic and idealized conditions — misses floating-point error, noise, parameter variation. Simulation tests specific scenarios — misses systematic design flaws outside the test distribution. Code verification proves code matches spec — misses errors in the spec itself. Each layer is necessary; none alone is sufficient. The cryptographically-traceable evidence chain that *links* the three layers is what produces engineering credibility, not any single layer's strength taken in isolation.
 
