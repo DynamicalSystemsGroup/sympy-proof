@@ -89,7 +89,9 @@ axioms = AxiomSet(
             name="lyapunov_nonneg",
             expr=V_t >= 0,
             inherited=True,
-            citation=Citation(source="Flam 2004, Optimization under uncertainty using momentum"),
+            citation=Citation(
+                source="Flam 2004, Optimization under uncertainty using momentum"
+            ),
             description=(
                 "Optimality gap V_t = h(lambda*) - h(lambda_t) >= 0. "
                 "Required by Flam's convergence argument."
@@ -99,7 +101,12 @@ axioms = AxiomSet(
             name="concavity_descent",
             expr=sympy.S.true,
             inherited=True,
-            citation=Citation(source="Standard result; see Boyd & Vandenberghe, Convex Optimization, 2004"),
+            citation=Citation(
+                source=(
+                    "Standard result; see Boyd & Vandenberghe, "
+                    "Convex Optimization, 2004"
+                )
+            ),
             description=(
                 "For concave h with Lipschitz gradient, one stochastic step "
                 "satisfies E[V_{t+1}] <= V_t - eps*||grad||^2 + eps^2*gamma^2. "
@@ -110,7 +117,12 @@ axioms = AxiomSet(
             name="robbins_siegmund",
             expr=sympy.S.true,
             inherited=True,
-            citation=Citation(source="Robbins & Siegmund 1971, A convergence theorem for nonnegative almost supermartingales"),
+            citation=Citation(
+                source=(
+                    "Robbins & Siegmund 1971, A convergence theorem for "
+                    "nonnegative almost supermartingales"
+                )
+            ),
             description=(
                 "Robbins-Siegmund: nonneg stochastic process with summable "
                 "negative drift converges a.s. "
@@ -121,15 +133,22 @@ axioms = AxiomSet(
             name="initial_gap_nonneg",
             expr=sympy.Symbol("V_0") >= 0,
             inherited=True,
-            citation=Citation(source="Flam 2004, Optimization under uncertainty using momentum"),
-            description="Initial optimality gap V_0 >= 0. Required by Flam's convergence.",
+            citation=Citation(
+                source="Flam 2004, Optimization under uncertainty using momentum"
+            ),
+            description=(
+                "Initial optimality gap V_0 >= 0. Required by Flam's convergence."
+            ),
         ),
         Axiom(
             name="gradient_squared_nonneg",
             expr=sympy.Symbol("g_sq") >= 0,
             inherited=True,
             citation=Citation(source="Squared norm is nonnegative by definition"),
-            description="Squared gradient norm ||grad h||^2 >= 0. Required by Flam's convergence.",
+            description=(
+                "Squared gradient norm ||grad h||^2 >= 0. "
+                "Required by Flam's convergence."
+            ),
         ),
     ),
 )
@@ -152,8 +171,8 @@ hypothesis = axioms.hypothesis(
 #   (a) sum_{t=1}^{inf} 1/t = inf   (harmonic series diverges)
 #   (b) sum_{t=1}^{inf} 1/t^2 < inf (Basel problem: pi^2/6)
 
-harmonic = sympy.summation(1 / t, (t, 1, sympy.oo))     # = oo
-basel = sympy.summation(1 / t**2, (t, 1, sympy.oo))      # = pi^2/6
+harmonic = sympy.summation(1 / t, (t, 1, sympy.oo))  # = oo
+basel = sympy.summation(1 / t**2, (t, 1, sympy.oo))  # = pi^2/6
 
 script = (
     ProofBuilder(
@@ -196,13 +215,15 @@ script = (
 
 flam_foundation = make_flam_bundle()
 bundle = seal(
-    axioms, hypothesis, script,
+    axioms,
+    hypothesis,
+    script,
     foundations=[(flam_foundation, "flam_theorem")],
 )
 
 # ─── Output ─────────────────────────────────────────────────────
 print("Proposition 2: Dual variable convergence")
-print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 29–31")
+print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 29-31")
 print()
 print("  Stochastic Heavy Ball DIP (eq. 29):")
 print("    lambda_{t+1} = lambda_t - eps_t * g_t + alpha*(lambda_t - lambda_{t-1})")

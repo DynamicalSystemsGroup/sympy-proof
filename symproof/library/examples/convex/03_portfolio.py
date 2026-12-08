@@ -53,9 +53,9 @@ w2 = sympy.Symbol("w2", real=True)
 # ─── Concrete 2-asset portfolio: sigma1=20%, sigma2=30%, rho=0.5 ─
 
 portfolio_var = (
-    w1**2 * sympy.Rational(1, 25)         # sigma1^2 = 0.04
+    w1**2 * sympy.Rational(1, 25)  # sigma1^2 = 0.04
     + 2 * sympy.Rational(1, 2) * sympy.Rational(1, 5) * sympy.Rational(3, 10) * w1 * w2
-    + w2**2 * sympy.Rational(9, 100)      # sigma2^2 = 0.09
+    + w2**2 * sympy.Rational(9, 100)  # sigma2^2 = 0.09
 )
 # Simplifies to: w1²/25 + 3·w1·w2/50 + 9·w2²/100
 
@@ -112,9 +112,9 @@ print(f"\n4. Sealed certification: {bundle.bundle_hash[:32]}...")
 #
 # The strong convexity proof should FAIL.
 
-print("\n" + "="*60)
+print("\n" + "=" * 60)
 print("  Failure case: perfectly correlated assets (rho = 1)")
-print("="*60)
+print("=" * 60)
 
 portfolio_corr1 = (
     w1**2 * sympy.Rational(1, 25)
@@ -138,7 +138,10 @@ print(f"  Min eigenvalue: {m_corr1}")
 
 try:
     strong_corr1 = strongly_convex(
-        axioms, portfolio_corr1, [w1, w2], m_corr1,
+        axioms,
+        portfolio_corr1,
+        [w1, w2],
+        m_corr1,
     )
     print(f"  Strictly convex? {strong_corr1.proof_result.status.value}")
 except ValueError:

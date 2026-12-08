@@ -48,11 +48,11 @@ alpha = sympy.Symbol("alpha")  # discounting factor in [0, 1)
 
 # Priority and queue variables at three consecutive time steps.
 # We treat these as abstract scalars — the proof is per-component.
-lam_t = sympy.Symbol("lambda_t")          # lambda at time t
-lam_t1 = sympy.Symbol("lambda_{t+1}")     # lambda at time t+1
-lam_tm1 = sympy.Symbol("lambda_{t-1}")    # lambda at time t-1
-q_t = sympy.Symbol("q_t")                 # queue length at time t
-q_t1 = sympy.Symbol("q_{t+1}")            # queue length at time t+1
+lam_t = sympy.Symbol("lambda_t")  # lambda at time t
+lam_t1 = sympy.Symbol("lambda_{t+1}")  # lambda at time t+1
+lam_tm1 = sympy.Symbol("lambda_{t-1}")  # lambda at time t-1
+q_t = sympy.Symbol("q_t")  # queue length at time t
+q_t1 = sympy.Symbol("q_{t+1}")  # queue length at time t+1
 
 # Derived: queue change
 Delta_q = sympy.Symbol("Delta_q_t")
@@ -70,7 +70,9 @@ axioms = AxiomSet(
         Axiom(
             name="recurrence_at_t1",
             expr=sympy.Eq(lam_t1, alpha * lam_t + q_t1),
-            description="DIP update at time t+1: lambda_{t+1} = alpha * lambda_t + q_{t+1}",
+            description=(
+                "DIP update at time t+1: lambda_{t+1} = alpha * lambda_t + q_{t+1}"
+            ),
         ),
         Axiom(
             name="queue_change_def",
@@ -127,9 +129,7 @@ rhs_after_delta = sympy.expand(heavy_ball_rhs.subs(Delta_q, q_t1 - q_t))
 #   = lam_t - q_t - alpha*lam_tm1
 # Then substitute lam_t = alpha*lam_tm1 + q_t (recurrence at t) → 0
 diff_raw = sympy.expand(rhs_after_delta - recurrence_rhs)
-diff_substituted = sympy.expand(
-    diff_raw.subs(lam_t, alpha * lam_tm1 + q_t)
-)
+diff_substituted = sympy.expand(diff_raw.subs(lam_t, alpha * lam_tm1 + q_t))
 
 script = (
     ProofBuilder(
@@ -180,7 +180,7 @@ bundle = seal(axioms, hypothesis, script)
 
 # ─── Output ─────────────────────────────────────────────────────
 print("Lemma 1: DIP recurrence ↔ heavy ball equivalence")
-print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 25–26")
+print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 25-26")
 print()
 print("  DIP recurrence (eq. 25):")
 print("    lambda_{t+1} = alpha * lambda_t + q_{t+1}")

@@ -87,6 +87,17 @@ class TestConvexHessian:
         )
         assert bundle.bundle_hash
 
+    def test_concave_rejected(self):
+        """Issue #1: H = diag(0, -2) has leading minors 0, 0 but is not PSD."""
+        with pytest.raises(ValueError):
+            convex_hessian(TRIVIAL, -(Y**2), [X, Y])
+
+    def test_singular_psd_accepted(self):
+        """PSD but not PD (det = 0) must still be accepted as convex."""
+        f = (X + Y) ** 2  # Hessian [[2, 2], [2, 2]], det 0
+        b = convex_hessian(TRIVIAL, f, [X, Y])
+        assert len(b.proof.lemmas) == 3  # all principal minors of a 2x2
+
 
 class TestStronglyConvex:
     def test_x_squared_is_2_strongly(self):

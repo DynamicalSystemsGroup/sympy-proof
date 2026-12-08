@@ -508,9 +508,7 @@ class ProofScript(BaseModel):
             "target": self.target,
             "axiom_set_hash": self.axiom_set_hash,
             "claim": self.claim,
-            "imported_bundles": [
-                b.to_evidence() for b in self.imported_bundles
-            ],
+            "imported_bundles": [b.to_evidence() for b in self.imported_bundles],
             "lemmas": [
                 {
                     "name": lem.name,
@@ -577,8 +575,7 @@ class ProofScript(BaseModel):
                 )
             )
         imported = tuple(
-            ProofBundle.from_evidence(bd)
-            for bd in data.get("imported_bundles", [])
+            ProofBundle.from_evidence(bd) for bd in data.get("imported_bundles", [])
         )
         return cls(
             name=data["name"],
@@ -622,10 +619,7 @@ class ProofBundle(BaseModel):
         return {
             "axiom_set": {
                 "name": self.axiom_set.name,
-                "axioms": [
-                    self._axiom_to_evidence(a)
-                    for a in self.axiom_set.axioms
-                ],
+                "axioms": [self._axiom_to_evidence(a) for a in self.axiom_set.axioms],
             },
             "hypothesis": {
                 "name": self.hypothesis.name,
@@ -681,10 +675,7 @@ class ProofBundle(BaseModel):
         ax_data = data["axiom_set"]
         axiom_set = AxiomSet(
             name=ax_data["name"],
-            axioms=tuple(
-                cls._axiom_from_evidence(a)
-                for a in ax_data["axioms"]
-            ),
+            axioms=tuple(cls._axiom_from_evidence(a) for a in ax_data["axioms"]),
         )
         hyp_data = data["hypothesis"]
         hypothesis = Hypothesis(

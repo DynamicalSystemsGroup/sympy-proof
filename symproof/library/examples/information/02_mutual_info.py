@@ -24,8 +24,7 @@ R = Rational
 # Independent: uniform joint distribution
 independent = mutual_information(
     axioms,
-    [[R(1, 4), R(1, 4)],
-     [R(1, 4), R(1, 4)]],
+    [[R(1, 4), R(1, 4)], [R(1, 4), R(1, 4)]],
 )
 print("Independent sources: P(X,Y) = 1/4 for all (x,y)")
 print(f"  {independent.hypothesis.description}")
@@ -34,8 +33,7 @@ print(f"  Status: {independent.proof_result.status.value}")
 # Perfectly correlated: X = Y
 correlated = mutual_information(
     axioms,
-    [[R(1, 2), 0],
-     [0, R(1, 2)]],
+    [[R(1, 2), 0], [0, R(1, 2)]],
 )
 print("\nPerfectly correlated: P(X=Y) = 1")
 print(f"  {correlated.hypothesis.description}")

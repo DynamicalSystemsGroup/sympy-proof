@@ -88,7 +88,9 @@ print(f"1. Truth table verified: {xor_correct.proof_result.status.value}")
 
 # Step 2: Derive the output distribution FROM the truth table
 xor_dist = _output_distribution(xor_table)
-print(f"2. Output distribution (from truth table): P(0)={xor_dist[0]}, P(1)={xor_dist[1]}")
+print(
+    f"2. Output distribution (from truth table): P(0)={xor_dist[0]}, P(1)={xor_dist[1]}"
+)
 
 # Step 3: Prove the entropy of that distribution
 xor_entropy = entropy(axioms, xor_dist)
@@ -108,7 +110,8 @@ xor_bundle = seal(
     axioms,
     xor_hyp,
     ProofBuilder(
-        axioms, xor_hyp.name,
+        axioms,
+        xor_hyp.name,
         name="xor_information_proof",
         claim="XOR: correct + max entropy = no information leakage (uniform inputs).",
     )
@@ -130,8 +133,10 @@ xor_bundle = seal(
 )
 print(f"4. Composed proof: {xor_bundle.proof_result.status.value}")
 print(f"   Hash: {xor_bundle.bundle_hash[:24]}...")
-print(f"   Sub-proofs: {len(xor_bundle.proof.imported_bundles)} "
-      f"(circuit + information theory)")
+print(
+    f"   Sub-proofs: {len(xor_bundle.proof.imported_bundles)} "
+    f"(circuit + information theory)"
+)
 
 # ─── AND ────────────────────────────────────────────────────────
 
@@ -160,7 +165,8 @@ and_bundle = seal(
     axioms,
     and_hyp,
     ProofBuilder(
-        axioms, and_hyp.name,
+        axioms,
+        and_hyp.name,
         name="and_leakage_proof",
         claim="AND: correct + biased output = information leakage (uniform inputs).",
     )

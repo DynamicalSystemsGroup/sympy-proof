@@ -6,7 +6,7 @@ formulation and CVXPY/Mosek/Gurobi.
 
 Building blocks
     ``convex_scalar`` — f''(x) >= 0
-    ``convex_hessian`` — Hessian PSD via Sylvester's criterion
+    ``convex_hessian`` — Hessian PSD via all principal minors
     ``strongly_convex`` — min eigenvalue of Hessian >= m > 0
     ``conjugate_function`` — compute f* and verify convexity
 
@@ -24,6 +24,7 @@ import sympy
 from symproof.builder import ProofBuilder
 from symproof.bundle import seal
 from symproof.evaluation import evaluation
+from symproof.library._matrix import minor_label, principal_minors
 from symproof.models import AxiomSet, LemmaKind, ProofBundle
 
 # ===================================================================
@@ -62,7 +63,8 @@ def convex_scalar(
     )
     script = (
         ProofBuilder(
-            axiom_set, hyp.name,
+            axiom_set,
+            hyp.name,
             name="scalar_convexity_proof",
             claim=f"d^2/dx^2({f}) >= 0",
         )
@@ -87,9 +89,9 @@ def convex_hessian(
 ) -> ProofBundle:
     """Prove convexity via Hessian positive semi-definiteness.
 
-    Computes the Hessian of ``f`` w.r.t. ``variables`` and checks
-    all leading principal minors are nonnegative (Sylvester's criterion
-    for PSD).
+    Computes the Hessian of ``f`` w.r.t. ``variables`` and checks that
+    all 2^n - 1 principal minors are nonnegative, which characterises
+    positive semi-definiteness for a symmetric matrix.
 
     Works well for functions up to ~4 variables.  For larger problems,
     consider decomposing via ``convex_sum`` or ``convex_composition``.
@@ -108,29 +110,28 @@ def convex_hessian(
     asm = assumptions or {}
     n = len(variables)
     H = sympy.hessian(f, variables)
+    minors = principal_minors(H)
 
     hyp = axiom_set.hypothesis(
         "hessian_psd",
-        expr=sympy.Ge(H.det(), 0),
-        description="Hessian of f is PSD (f is convex)",
+        expr=sympy.And(*[sympy.Ge(m, 0) for _, m in minors]),
+        description="Hessian of f is PSD (all principal minors >= 0)",
     )
 
     builder = ProofBuilder(
-        axiom_set, hyp.name,
+        axiom_set,
+        hyp.name,
         name="hessian_psd_proof",
-        claim=f"Hessian PSD via Sylvester's criterion ({n} variables)",
+        claim=f"Hessian PSD via all {len(minors)} principal minors ({n} variables)",
     )
 
-    for k in range(1, n + 1):
-        with evaluation():
-            minor = sympy.simplify(H[:k, :k].det())
+    for idx, minor in minors:
         builder = builder.lemma(
-            f"minor_{k}_nonneg",
+            f"minor_{minor_label(idx)}_nonneg",
             LemmaKind.QUERY,
             expr=sympy.Q.nonnegative(minor),
             assumptions=asm,
-            depends_on=[f"minor_{k - 1}_nonneg"] if k > 1 else [],
-            description=f"Leading principal minor of order {k} >= 0",
+            description=f"Principal minor on indices {idx} >= 0",
         )
 
     script = builder.build()
@@ -180,7 +181,8 @@ def strongly_convex(
     )
 
     builder = ProofBuilder(
-        axiom_set, hyp.name,
+        axiom_set,
+        hyp.name,
         name="strong_convexity_proof",
         claim=f"Hessian eigenvalues >= {m}",
     )
@@ -244,10 +246,7 @@ def conjugate_function(
     foc = y - sympy.diff(f, x)
     x_star_solutions = sympy.solve(foc, x)
     if not x_star_solutions:
-        raise ValueError(
-            f"Cannot solve FOC y - f'(x) = 0 for x. "
-            f"FOC expression: {foc}"
-        )
+        raise ValueError(f"Cannot solve FOC y - f'(x) = 0 for x. FOC expression: {foc}")
     x_star = x_star_solutions[0]
 
     # f*(y) = x* y - f(x*)
@@ -265,7 +264,8 @@ def conjugate_function(
 
     script = (
         ProofBuilder(
-            axiom_set, hyp.name,
+            axiom_set,
+            hyp.name,
             name="conjugate_proof",
             claim=f"f*(y) = {f_conj}, and f*''(y) >= 0",
         )
@@ -324,9 +324,7 @@ def convex_sum(
     if len(functions) != len(weights):
         raise ValueError("functions and weights must have same length")
 
-    combo = sum(
-        w * f for w, f in zip(weights, functions, strict=True)
-    )
+    combo = sum(w * f for w, f in zip(weights, functions, strict=True))
 
     if len(variables) == 1:
         # Scalar path: prove each w_i * f_i'' >= 0
@@ -337,13 +335,12 @@ def convex_sum(
             description="Nonneg weighted sum of convex functions is convex",
         )
         builder = ProofBuilder(
-            axiom_set, hyp.name,
+            axiom_set,
+            hyp.name,
             name="convex_sum_proof",
             claim="Sum of convex is convex",
         )
-        for i, (w, f) in enumerate(
-            zip(weights, functions, strict=True)
-        ):
+        for i, (w, f) in enumerate(zip(weights, functions, strict=True)):
             with evaluation():
                 term_pp = sympy.simplify(w * sympy.diff(f, x, 2))
             builder = builder.lemma(
@@ -365,7 +362,8 @@ def convex_sum(
             description="Hessian of weighted sum is PSD",
         )
         builder = ProofBuilder(
-            axiom_set, hyp.name,
+            axiom_set,
+            hyp.name,
             name="convex_sum_proof",
             claim="Weighted sum Hessian PSD",
         )
@@ -377,9 +375,7 @@ def convex_sum(
                 LemmaKind.QUERY,
                 expr=sympy.Q.nonnegative(minor),
                 assumptions=asm,
-                depends_on=(
-                    [f"sum_minor_{k - 1}"] if k > 1 else []
-                ),
+                depends_on=([f"sum_minor_{k - 1}"] if k > 1 else []),
                 description=f"Minor {k} of sum Hessian >= 0",
             )
         script = builder.build()
@@ -444,7 +440,8 @@ def convex_composition(
     )
     script = (
         ProofBuilder(
-            axiom_set, hyp.name,
+            axiom_set,
+            hyp.name,
             name="dcp_composition_proof",
             claim="f convex nondecreasing, g convex => f(g(x)) convex",
         )
@@ -514,7 +511,11 @@ def unique_minimizer(
     asm = assumptions or {}
 
     strong_bundle = strongly_convex(
-        axiom_set, f, variables, m, assumptions=asm,
+        axiom_set,
+        f,
+        variables,
+        m,
+        assumptions=asm,
     )
 
     hyp = axiom_set.hypothesis(
@@ -527,7 +528,8 @@ def unique_minimizer(
     )
     script = (
         ProofBuilder(
-            axiom_set, hyp.name,
+            axiom_set,
+            hyp.name,
             name="unique_minimizer_proof",
             claim="Strong convexity => unique minimizer",
         )
@@ -537,10 +539,7 @@ def unique_minimizer(
             LemmaKind.QUERY,
             expr=sympy.Q.positive(m),
             assumptions=asm,
-            description=(
-                f"m = {m} > 0 => strictly convex "
-                f"=> unique global minimizer"
-            ),
+            description=(f"m = {m} > 0 => strictly convex => unique global minimizer"),
         )
         .build()
     )
@@ -599,7 +598,8 @@ def gp_to_convex(
     )
     script = (
         ProofBuilder(
-            axiom_set, hyp.name,
+            axiom_set,
+            hyp.name,
             name="gp_convexity_proof",
             claim="log(sum(exp(affine))) is convex (log-sum-exp)",
         )

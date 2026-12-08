@@ -6,6 +6,7 @@ controllability, observability, quadratic invariants.
 
 from __future__ import annotations
 
+import pytest
 import sympy
 
 from symproof import (
@@ -207,8 +208,35 @@ class TestLyapunovStability:
         )
         bundle = lyapunov_stability(axioms, A, P, Q_simplified)
         assert bundle.bundle_hash
-        # Should have 4 lemmas (2x2 matrix, one per entry)
-        assert len(bundle.proof.lemmas) == 4
+        # 4 residual entries + 2 leading minors of P + 3 principal minors of Q
+        assert len(bundle.proof.lemmas) == 9
+
+    TRIVIAL = AxiomSet(
+        name="trivial", axioms=(Axiom(name="t", expr=sympy.Eq(1, 1)),)
+    )
+
+    def test_P_not_positive_definite_rejected(self):
+        """Issue #2: A = I is unstable; P = -I, Q = 2I satisfies the equation."""
+        I2 = sympy.eye(2)
+        with pytest.raises(ValueError):
+            lyapunov_stability(self.TRIVIAL, I2, -I2, 2 * I2)
+
+    def test_Q_not_psd_rejected(self):
+        """Issue #2: A = diag(-1, 1) is unstable; P = I, Q = diag(2, -2)."""
+        with pytest.raises(ValueError):
+            lyapunov_stability(
+                self.TRIVIAL, sympy.diag(-1, 1), sympy.eye(2), sympy.diag(2, -2)
+            )
+
+    def test_non_symmetric_P_rejected(self):
+        """P and Q must be symmetric for minor-based definiteness checks."""
+        with pytest.raises(ValueError, match="symmetric"):
+            lyapunov_stability(
+                self.TRIVIAL,
+                -sympy.eye(2),
+                sympy.Matrix([[1, 5], [-5, 1]]),
+                2 * sympy.eye(2),
+            )
 
 
 # ===================================================================
@@ -509,8 +537,8 @@ class TestLyapunovFromSystem:
         )
         bundle = lyapunov_from_system(axioms, A)
         assert bundle.bundle_hash
-        # Should have 4 Lyapunov eq lemmas + 2 positive definiteness lemmas
-        assert len(bundle.proof.lemmas) == 6
+        # 4 Lyapunov eq lemmas + 2 leading minors of P + 3 principal minors of Q
+        assert len(bundle.proof.lemmas) == 9
 
 
 # ===================================================================

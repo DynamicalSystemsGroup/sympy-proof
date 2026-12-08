@@ -81,10 +81,7 @@ def envelope_theorem(
     f_x = sympy.diff(f, x)
     x_star_solutions = sympy.solve(f_x, x)
     if not x_star_solutions:
-        raise ValueError(
-            f"Cannot solve FOC df/dx = 0 for {x}. "
-            f"FOC expression: {f_x}"
-        )
+        raise ValueError(f"Cannot solve FOC df/dx = 0 for {x}. FOC expression: {f_x}")
     x_star = x_star_solutions[0]
 
     # ── Step 2: Concavity ──────────────────────────────────────
@@ -95,17 +92,14 @@ def envelope_theorem(
     with evaluation():
         V = sympy.simplify(f.subs(x, x_star))
         dV_dtheta = sympy.simplify(sympy.diff(V, theta))
-        partial_f_theta_at_star = sympy.simplify(
-            sympy.diff(f, theta).subs(x, x_star)
-        )
+        partial_f_theta_at_star = sympy.simplify(sympy.diff(f, theta).subs(x, x_star))
 
     # ── Hypothesis ─────────────────────────────────────────────
     hyp = axiom_set.hypothesis(
         "envelope_identity",
         expr=sympy.Eq(dV_dtheta, partial_f_theta_at_star),
         description=(
-            f"Danskin's envelope theorem: "
-            f"dV/d{theta} = (df/d{theta})|_{{x={x_star}}}"
+            f"Danskin's envelope theorem: dV/d{theta} = (df/d{theta})|_{{x={x_star}}}"
         ),
     )
 
@@ -157,8 +151,7 @@ def envelope_theorem(
             expected=sympy.Integer(0),
             depends_on=["hessian_invertible"],
             description=(
-                f"dV/d{theta} - (df/d{theta})|_{{x*}} = 0. "
-                f"The envelope identity holds."
+                f"dV/d{theta} - (df/d{theta})|_{{x*}} = 0. The envelope identity holds."
             ),
         )
         .build()

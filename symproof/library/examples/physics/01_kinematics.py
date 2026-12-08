@@ -30,7 +30,7 @@ t = sympy.Symbol("t")
 
 # ─── Linear kinematics: ball thrown upward ──────────────────────
 v0 = sympy.Symbol("v_0", positive=True)  # positive = upward
-g = sympy.Symbol("g", positive=True)     # positive = magnitude (not direction!)
+g = sympy.Symbol("g", positive=True)  # positive = magnitude (not direction!)
 
 # from_symbols() auto-generates axioms from symbol assumptions.
 # v0 > 0 and g > 0 become formal axioms — even "obvious" physics

@@ -21,7 +21,7 @@ Run: uv run python -m symproof.library.examples.circuits.03_zk_witness
 """
 
 import sympy
-from sympy import Xor, And, symbols
+from sympy import And, Xor, symbols
 
 from symproof import AxiomSet
 from symproof.library.circuits import boolean_entropy, r1cs_witness_check

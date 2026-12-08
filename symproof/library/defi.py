@@ -315,13 +315,9 @@ def directional_chain_error(
 
     # Enhance the net lemma description with DeFi-specific warning
     net_lemma = lemmas[-1]
-    total_error = sum(
-        step.error for step in steps
-    )  # type: ignore[arg-type]
+    total_error = sum(step.error for step in steps)  # type: ignore[arg-type]
     with evaluation():
-        net_is_safe = sympy.simplify(
-            sympy.Ge(total_error, Integer(0))
-        ) is sympy.true
+        net_is_safe = sympy.simplify(sympy.Ge(total_error, Integer(0))) is sympy.true
     if not net_is_safe and "NEGATIVE" not in net_lemma.description:
         # Replace the net lemma with DeFi-specific description
         lemmas[-1] = Lemma(
@@ -330,8 +326,7 @@ def directional_chain_error(
             expr=net_lemma.expr,
             depends_on=net_lemma.depends_on,
             description=(
-                "Net error >= 0 ⚠ NET NEGATIVE"
-                " — pipeline leaks value from protocol!"
+                "Net error >= 0 ⚠ NET NEGATIVE — pipeline leaks value from protocol!"
             ),
         )
 
@@ -381,7 +376,7 @@ def chain_error_bound(
                 name=f"{name_prefix}_step_{i}_nonneg",
                 kind=LemmaKind.BOOLEAN,
                 expr=sympy.Ge(step_error, Integer(0)),
-                depends_on=[f"{name_prefix}_step_{i-1}_nonneg"] if i > 0 else [],
+                depends_on=[f"{name_prefix}_step_{i - 1}_nonneg"] if i > 0 else [],
                 description=f"Step {i}: exact - floor >= 0",
             )
         )
@@ -605,9 +600,7 @@ class DecimalAwarePool:
         factor = self.norm_x_to_y
         expected = Integer(10) ** abs(self.decimals_x - self.decimals_y)
         if self.decimals_x > self.decimals_y:
-            expected = Rational(
-                1, 10 ** (self.decimals_x - self.decimals_y)
-            )
+            expected = Rational(1, 10 ** (self.decimals_x - self.decimals_y))
         return Lemma(
             name=name,
             kind=LemmaKind.EQUALITY,
@@ -783,8 +776,7 @@ def amm_product_nondecreasing(
     hyp = axiom_set.hypothesis(
         "amm_product_nondecreasing",
         expr=sympy.Ge(
-            (Rx + dx)
-            * (Ry - Ry * dx * (1 - fee) / (Rx + dx * (1 - fee))),
+            (Rx + dx) * (Ry - Ry * dx * (1 - fee) / (Rx + dx * (1 - fee))),
             Rx * Ry,
         ),
         description="Post-swap product >= pre-swap product",

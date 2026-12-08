@@ -51,7 +51,7 @@ lam = sympy.Symbol("lambda", positive=True)
 # Hessian = diag(2+2λ, 2+2λ) → eigenvalues both = 2(1+λ)
 # Strong convexity parameter = 2(1+λ)
 
-ridge = (x1 - 1)**2 + (x2 - 2)**2 + lam * (x1**2 + x2**2)
+ridge = (x1 - 1) ** 2 + (x2 - 2) ** 2 + lam * (x1**2 + x2**2)
 
 axioms = AxiomSet(
     name="ridge_regression",
@@ -65,7 +65,10 @@ print("  Hessian eigenvalues: 2·(1 + λ)")
 print("  Strong convexity parameter: m = 2·(1 + λ)")
 
 bundle_ridge = strongly_convex(
-    axioms, ridge, [x1, x2], m_ridge,
+    axioms,
+    ridge,
+    [x1, x2],
+    m_ridge,
     assumptions={"lambda": {"positive": True}},
 )
 print(f"  {m_ridge}-strongly convex? {bundle_ridge.proof_result.status.value}")
@@ -79,15 +82,19 @@ print("  → Gradient descent converges linearly with rate ~ 1 - 2m/L")
 # Hessian = diag(2, 2) → eigenvalues = 2
 # Strong convexity parameter drops from 2(1+λ) to 2
 
-no_reg = (x1 - 1)**2 + (x2 - 2)**2
+no_reg = (x1 - 1) ** 2 + (x2 - 2) ** 2
 
 trivial = AxiomSet(
-    name="no_reg", axioms=(Axiom(name="defined", expr=sympy.Eq(1, 1)),),
+    name="no_reg",
+    axioms=(Axiom(name="defined", expr=sympy.Eq(1, 1)),),
 )
 
 print("\nWithout regularization (λ = 0):")
 bundle_no_reg = strongly_convex(
-    trivial, no_reg, [x1, x2], sympy.Integer(2),
+    trivial,
+    no_reg,
+    [x1, x2],
+    sympy.Integer(2),
 )
 print(f"  2-strongly convex? {bundle_no_reg.proof_result.status.value}")
 print("  Still has unique minimum, but:")

@@ -31,8 +31,11 @@ k = sympy.Symbol("k", positive=True)
 axioms = AxiomSet(
     name="spring_mass",
     axioms=(
-        Axiom(name="omega_relation", expr=sympy.Eq(omega**2, k / m),
-              description="omega = sqrt(k/m) — natural frequency of the oscillator"),
+        Axiom(
+            name="omega_relation",
+            expr=sympy.Eq(omega**2, k / m),
+            description="omega = sqrt(k/m) — natural frequency of the oscillator",
+        ),
     ),
 )
 
@@ -49,7 +52,13 @@ for lr in ode_bundle.proof_result.lemma_results:
 
 # 2. Energy conservation
 energy_bundle = shm_energy_conservation(
-    axioms, m=m, k=k, A=A, omega=omega, phi=phi, t=t,
+    axioms,
+    m=m,
+    k=k,
+    A=A,
+    omega=omega,
+    phi=phi,
+    t=t,
 )
 print("\nSHM energy conservation")
 print("  E = (1/2)*m*v^2 + (1/2)*k*x^2")
