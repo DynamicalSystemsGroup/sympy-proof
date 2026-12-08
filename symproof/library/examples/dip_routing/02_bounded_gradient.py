@@ -43,7 +43,7 @@ from symproof import Axiom, AxiomSet, LemmaKind, ProofBuilder, seal
 C_max = sympy.Symbol("C_max", positive=True)  # max link capacity
 a_max = sympy.Symbol("a_max", positive=True)  # max arrival rate (finite support)
 d_max = sympy.Symbol("d_max", positive=True, integer=True)  # max node degree
-xi = sympy.Symbol("xi", nonnegative=True)     # strictness parameter
+xi = sympy.Symbol("xi", nonnegative=True)  # strictness parameter
 
 # Per-component gradient: g_i^k = sum_j (R_ij^k - R_ji^k) - a_i^k - xi
 # Each R_ij^k <= C_ij <= C_max, and there are at most d_max neighbors.

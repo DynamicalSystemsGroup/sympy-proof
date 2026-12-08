@@ -92,7 +92,9 @@ axioms = AxiomSet(
         Axiom(
             name="beta_positive",
             expr=beta > 0,
-            description="Linear coefficient beta > 0 (reward for routing to destination).",
+            description=(
+                "Linear coefficient beta > 0 (reward for routing to destination)."
+            ),
         ),
         Axiom(
             name="rate_nonneg",
@@ -114,7 +116,9 @@ axioms = AxiomSet(
             name="maximiser_exists",
             expr=sympy.S.true,
             inherited=True,
-            citation=Citation(source="Danskin's theorem; Bertsekas, Nonlinear Programming, 1999"),
+            citation=Citation(
+                source="Danskin's theorem; Bertsekas, Nonlinear Programming, 1999"
+            ),
             description=(
                 "The maximiser r*(lambda) exists on the compact feasible "
                 "set [0, C_max]. Topological assumption from Danskin proof."
@@ -186,13 +190,15 @@ script = (
 
 danskin_foundation = make_danskin_bundle()
 bundle = seal(
-    axioms, hypothesis, script,
+    axioms,
+    hypothesis,
+    script,
     foundations=[(danskin_foundation, "danskin_theorem")],
 )
 
 # ─── Output ─────────────────────────────────────────────────────
 print("Proposition 1 (concrete case): Lagrangian structure")
-print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 17–19, 35")
+print("  Paper: Zargham, Ribeiro & Jadbabaie, Globecom 2014, eq. 17-19, 35")
 print()
 print("  Objective:  f(r) = -(1/2)r^2 + beta*r")
 print(f"  f''(r) = {f_double_prime}  →  strongly concave (modulus 1)")

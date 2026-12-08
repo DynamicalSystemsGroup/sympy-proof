@@ -154,7 +154,9 @@ def auto_lemma(
                 )
             evaluated = expr_sub.doit()
             with evaluation():
-                doit_match = sympy.simplify(evaluated - expected_sub) == sympy.Integer(0)
+                doit_match = sympy.simplify(evaluated - expected_sub) == sympy.Integer(
+                    0
+                )
             if doit_match:
                 return Lemma(
                     name=name,
@@ -278,9 +280,7 @@ def signed_sum_lemmas(
                     name=f"{name_prefix}_{i}_sign",
                     kind=LemmaKind.BOOLEAN,
                     expr=sympy.Ge(term.expr, sympy.Integer(0)),
-                    depends_on=(
-                        [f"{name_prefix}_{i-1}_sign"] if i > 0 else []
-                    ),
+                    depends_on=([f"{name_prefix}_{i - 1}_sign"] if i > 0 else []),
                     description=f"{lbl}: >= 0",
                 )
             )
@@ -290,9 +290,7 @@ def signed_sum_lemmas(
                     name=f"{name_prefix}_{i}_sign",
                     kind=LemmaKind.BOOLEAN,
                     expr=sympy.Le(term.expr, sympy.Integer(0)),
-                    depends_on=(
-                        [f"{name_prefix}_{i-1}_sign"] if i > 0 else []
-                    ),
+                    depends_on=([f"{name_prefix}_{i - 1}_sign"] if i > 0 else []),
                     description=f"{lbl}: <= 0",
                 )
             )
@@ -310,9 +308,7 @@ def signed_sum_lemmas(
             )
 
     # Net direction
-    total = sum(
-        t.expr for t in terms
-    )  # type: ignore[arg-type]
+    total = sum(t.expr for t in terms)  # type: ignore[arg-type]
     net_expr = (
         sympy.Ge(total, sympy.Integer(0))
         if net_nonneg
@@ -321,18 +317,20 @@ def signed_sum_lemmas(
     direction = ">= 0" if net_nonneg else "<= 0"
     with evaluation():
         net_ok = sympy.simplify(net_expr) is sympy.true
-    warning = "" if net_ok else (
-        f" ⚠ NET {'NEGATIVE' if net_nonneg else 'POSITIVE'}"
-        f" — sum violates required direction!"
+    warning = (
+        ""
+        if net_ok
+        else (
+            f" ⚠ NET {'NEGATIVE' if net_nonneg else 'POSITIVE'}"
+            f" — sum violates required direction!"
+        )
     )
     lemmas.append(
         Lemma(
             name=f"{name_prefix}_net",
             kind=LemmaKind.BOOLEAN,
             expr=net_expr,
-            depends_on=[
-                f"{name_prefix}_{i}_sign" for i in range(len(terms))
-            ],
+            depends_on=[f"{name_prefix}_{i}_sign" for i in range(len(terms))],
             description=f"Net sum {direction}{warning}",
         )
     )

@@ -30,14 +30,14 @@ with unevaluated():
     axioms = AxiomSet(
         name="newtonian_gravity",
         axioms=(
-            Axiom(name="G_positive", expr=G > 0,
-                  description="Gravitational constant G > 0"),
-            Axiom(name="M_positive", expr=M > 0,
-                  description="Central mass M > 0"),
-            Axiom(name="m_positive", expr=m > 0,
-                  description="Test mass m > 0"),
-            Axiom(name="r_positive", expr=r > 0,
-                  description="Radial distance r > 0"),
+            Axiom(
+                name="G_positive",
+                expr=G > 0,
+                description="Gravitational constant G > 0",
+            ),
+            Axiom(name="M_positive", expr=M > 0, description="Central mass M > 0"),
+            Axiom(name="m_positive", expr=m > 0, description="Test mass m > 0"),
+            Axiom(name="r_positive", expr=r > 0, description="Radial distance r > 0"),
         ),
     )
 

@@ -47,12 +47,18 @@ print("  uv run python -m symproof.library.examples.physics.03_shm")
 print("  uv run python -m symproof.library.examples.physics.04_gravitation")
 print()
 print("DIP Routing (Zargham, Ribeiro & Jadbabaie, Globecom 2014):")
-print("  uv run python -m symproof.library.examples.dip_routing.01_heavy_ball_equivalence")
+print(
+    "  uv run python -m symproof.library.examples.dip_routing.01_heavy_ball_equivalence"
+)
 print("  uv run python -m symproof.library.examples.dip_routing.02_bounded_gradient")
-print("  uv run python -m symproof.library.examples.dip_routing.03_lagrangian_structure")
+print(
+    "  uv run python -m symproof.library.examples.dip_routing.03_lagrangian_structure"
+)
 print("  uv run python -m symproof.library.examples.dip_routing.04_dual_convergence")
 print("  uv run python -m symproof.library.examples.dip_routing.05_queue_stability")
 print("  uv run python -m symproof.library.examples.dip_routing.06_danskin_concrete")
 print("  uv run python -m symproof.library.examples.dip_routing.07_flam_convergence")
-print("  uv run python -m symproof.library.examples.dip_routing.08_supermartingale_finite")
+print(
+    "  uv run python -m symproof.library.examples.dip_routing.08_supermartingale_finite"
+)
 print()

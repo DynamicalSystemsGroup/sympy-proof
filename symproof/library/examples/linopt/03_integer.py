@@ -32,7 +32,7 @@ x_star = sympy.Matrix([1, 3])
 bundle = integer_feasible(axioms, A, b, x_star)
 print("ILP feasibility")
 print(f"  x* = {x_star.T.tolist()[0]} (integer)")
-print(f"  Ax* = b: {(A * x_star)[0,0]} = {b[0]}")
+print(f"  Ax* = b: {(A * x_star)[0, 0]} = {b[0]}")
 print(f"  Status: {bundle.proof_result.status.value}")
 print(f"  Hash:   {bundle.bundle_hash[:24]}...")
 for lr in bundle.proof_result.lemma_results:

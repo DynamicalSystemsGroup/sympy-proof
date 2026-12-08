@@ -30,7 +30,6 @@ from symproof.bundle import seal
 from symproof.evaluation import evaluation
 from symproof.models import AxiomSet, LemmaKind, ProofBundle
 
-
 # ===================================================================
 # Gate-level verification
 # ===================================================================
@@ -72,7 +71,10 @@ def gate_truth_table(
     hyp = axiom_set.hypothesis(
         "truth_table_matches",
         expr=sympy.S.true,
-        description=f"Boolean expression matches expected truth table ({n} variables, {2**n} rows)",
+        description=(
+            f"Boolean expression matches expected truth table "
+            f"({n} variables, {2**n} rows)"
+        ),
     )
 
     builder = ProofBuilder(
@@ -83,7 +85,7 @@ def gate_truth_table(
     )
 
     for i, vals in enumerate(product([False, True], repeat=n)):
-        assignment = dict(zip(variables, vals))
+        assignment = dict(zip(variables, vals, strict=True))
         with evaluation():
             actual = bool(expr.subs(assignment))
         expected = expected_outputs[i]
@@ -130,20 +132,21 @@ def circuit_equivalence(
     if equiv is not sympy.true:
         # Fallback: exhaustive check
         for vals in product([False, True], repeat=len(variables)):
-            assignment = dict(zip(variables, vals))
+            assignment = dict(zip(variables, vals, strict=True))
             with evaluation():
                 a_val = bool(circuit_a.subs(assignment))
                 b_val = bool(circuit_b.subs(assignment))
             if a_val != b_val:
                 raise ValueError(
-                    f"Circuits differ at inputs {assignment}: "
-                    f"A={a_val}, B={b_val}"
+                    f"Circuits differ at inputs {assignment}: A={a_val}, B={b_val}"
                 )
 
     hyp = axiom_set.hypothesis(
         "circuits_equivalent",
         expr=sympy.S.true,
-        description=f"Circuits are functionally equivalent over {len(variables)} variables",
+        description=(
+            f"Circuits are functionally equivalent over {len(variables)} variables"
+        ),
     )
 
     script = (
@@ -156,12 +159,16 @@ def circuit_equivalence(
         .lemma(
             "logical_equivalence",
             LemmaKind.BOOLEAN,
-            expr=sympy.Equivalent(circuit_a, circuit_b) if equiv is sympy.true
+            expr=sympy.Equivalent(circuit_a, circuit_b)
+            if equiv is sympy.true
             else sympy.S.true,
             description=(
                 f"simplify_logic(Equivalent(A, B)) = {equiv}"
                 if equiv is sympy.true
-                else f"Exhaustive truth table comparison: all {2**len(variables)} rows match"
+                else (
+                    f"Exhaustive truth table comparison: all "
+                    f"{2 ** len(variables)} rows match"
+                )
             ),
         )
         .build()
@@ -405,7 +412,7 @@ def boolean_entropy(
     # Count output distribution
     true_count = 0
     for vals in product([False, True], repeat=n):
-        assignment = dict(zip(variables, vals))
+        assignment = dict(zip(variables, vals, strict=True))
         with evaluation():
             if bool(expr.subs(assignment)):
                 true_count += 1

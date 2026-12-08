@@ -48,7 +48,9 @@ print(f"  Hash:   {compact_bundle.bundle_hash[:24]}...")
 
 # Boundary
 boundary_bundle = verify_boundary(
-    axioms, sympy.Interval(0, 1), sympy.FiniteSet(0, 1),
+    axioms,
+    sympy.Interval(0, 1),
+    sympy.FiniteSet(0, 1),
 )
 print("\nboundary([0, 1]) = {0, 1}")
 print(f"  Status: {boundary_bundle.proof_result.status.value}")
