@@ -50,13 +50,15 @@ from symproof.library.control import lyapunov_from_system
 # We normalize m = 1 here.  For a real system you'd substitute
 # your actual parameters (e.g., k=100 N/m, c=5 N·s/m).
 
-k = sympy.Symbol("k", positive=True)   # stiffness [N/m]
-c = sympy.Symbol("c", positive=True)   # damping [N·s/m]
+k = sympy.Symbol("k", positive=True)  # stiffness [N/m]
+c = sympy.Symbol("c", positive=True)  # damping [N·s/m]
 
-A = sympy.Matrix([
-    [0, 1],
-    [-k, -c],
-])
+A = sympy.Matrix(
+    [
+        [0, 1],
+        [-k, -c],
+    ]
+)
 
 axioms = AxiomSet(
     name="vibration_isolator",

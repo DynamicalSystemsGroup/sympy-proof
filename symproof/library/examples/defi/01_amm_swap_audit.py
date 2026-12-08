@@ -73,9 +73,9 @@ WAD = Integer(10) ** 18
 
 
 def heading(text: str) -> None:
-    print(f"\n{'─'*64}")
+    print(f"\n{'─' * 64}")
     print(f"  {text}")
-    print(f"{'─'*64}")
+    print(f"{'─' * 64}")
 
 
 # ──────────────────────────────────────────────────────────────
@@ -190,13 +190,19 @@ h_gap = concrete_axioms.hypothesis(
 
 gap_script = (
     ProofBuilder(
-        concrete_axioms, h_gap.name,
-        name="gap_proof", claim="ceil - floor <= 1 wei",
+        concrete_axioms,
+        h_gap.name,
+        name="gap_proof",
+        claim="ceil - floor <= 1 wei",
     )
-    .add_lemma(rounding_gap_lemma(
-        Ry_val * dx_val, Integer(1), Rx_val + dx_val,
-        name="gap_bound",
-    ))
+    .add_lemma(
+        rounding_gap_lemma(
+            Ry_val * dx_val,
+            Integer(1),
+            Rx_val + dx_val,
+            name="gap_bound",
+        )
+    )
     .build()
 )
 
@@ -233,8 +239,10 @@ h_bias = concrete_axioms.hypothesis(
 )
 bias_script = (
     ProofBuilder(
-        concrete_axioms, h_bias.name,
-        name="bias_proof", claim="mulUp >= mulDown",
+        concrete_axioms,
+        h_bias.name,
+        name="bias_proof",
+        claim="mulUp >= mulDown",
     )
     .add_lemma(rounding_bias_lemma(Integer(1), Integer(1), WAD, name="bias"))
     .build()
@@ -257,8 +265,8 @@ heading("4. Phantom overflow check")
 #
 # For a pool with moderate reserves (1M tokens), is this safe?
 
-moderate_Ry = Integer(10) ** 24   # 1M tokens in WAD
-moderate_dx = Integer(10) ** 22   # 10K tokens
+moderate_Ry = Integer(10) ** 24  # 1M tokens in WAD
+moderate_dx = Integer(10) ** 22  # 10K tokens
 
 print("Moderate pool: Ry = 10^24, dx = 10^22")
 print("Ry * dx = 10^46")
@@ -271,13 +279,18 @@ h_safe = concrete_axioms.hypothesis(
 )
 safe_script = (
     ProofBuilder(
-        concrete_axioms, h_safe.name,
+        concrete_axioms,
+        h_safe.name,
         name="no_overflow_proof",
         claim="Ry*dx fits in uint256 for moderate reserves",
     )
-    .add_lemma(no_phantom_overflow_check(
-        moderate_Ry, moderate_dx, name="safe_check",
-    ))
+    .add_lemma(
+        no_phantom_overflow_check(
+            moderate_Ry,
+            moderate_dx,
+            name="safe_check",
+        )
+    )
     .build()
 )
 safe_bundle = seal(concrete_axioms, h_safe, safe_script)
@@ -299,13 +312,19 @@ h_overflow = concrete_axioms.hypothesis(
 )
 overflow_script = (
     ProofBuilder(
-        concrete_axioms, h_overflow.name,
+        concrete_axioms,
+        h_overflow.name,
         name="overflow_proof",
         claim="Ry*dx overflows uint256 — mulDiv required",
     )
-    .add_lemma(phantom_overflow_check(
-        huge_Ry, huge_dx, WAD, name="overflow_check",
-    ))
+    .add_lemma(
+        phantom_overflow_check(
+            huge_Ry,
+            huge_dx,
+            WAD,
+            name="overflow_check",
+        )
+    )
     .build()
 )
 overflow_bundle = seal(concrete_axioms, h_overflow, overflow_script)
@@ -342,16 +361,23 @@ RF = RoundingFavor
 RS = RoundingStep
 
 pipeline = [
-    RS(Rational(17, 3) * WAD, floor(Rational(17, 3) * WAD),
-       RF.PROTOCOL, "deposit shares"),
-    RS(Rational(23, 7) * WAD, floor(Rational(23, 7) * WAD),
-       RF.PROTOCOL, "swap output"),
-    RS(Rational(41, 11) * WAD, ceiling(Rational(41, 11) * WAD),
-       RF.USER, "fee deduction"),
-    RS(Rational(59, 13) * WAD, floor(Rational(59, 13) * WAD),
-       RF.PROTOCOL, "rebalance"),
-    RS(Rational(71, 17) * WAD, floor(Rational(71, 17) * WAD),
-       RF.PROTOCOL, "withdrawal"),
+    RS(
+        Rational(17, 3) * WAD,
+        floor(Rational(17, 3) * WAD),
+        RF.PROTOCOL,
+        "deposit shares",
+    ),
+    RS(Rational(23, 7) * WAD, floor(Rational(23, 7) * WAD), RF.PROTOCOL, "swap output"),
+    RS(
+        Rational(41, 11) * WAD,
+        ceiling(Rational(41, 11) * WAD),
+        RF.USER,
+        "fee deduction",
+    ),
+    RS(Rational(59, 13) * WAD, floor(Rational(59, 13) * WAD), RF.PROTOCOL, "rebalance"),
+    RS(
+        Rational(71, 17) * WAD, floor(Rational(71, 17) * WAD), RF.PROTOCOL, "withdrawal"
+    ),
 ]
 
 print("5-step pipeline (directional rounding):")
@@ -360,27 +386,27 @@ for i, step in enumerate(pipeline):
     favor = step.favor.value.upper()
     ok = "ok" if step.direction_correct else "MISMATCH"
     err = float(step.error)
-    print(f"  Step {i+1}: {step.label:<20s} {direction}  "
-          f"→ favors {favor:<8s}  {ok:>8s}  "
-          f"(error: {err:+.2f} wei)")
+    print(
+        f"  Step {i + 1}: {step.label:<20s} {direction}  "
+        f"→ favors {favor:<8s}  {ok:>8s}  "
+        f"(error: {err:+.2f} wei)"
+    )
 
 # Separate protocol-favoring and user-favoring errors
-prot_error = sum(
-    float(s.error) for s in pipeline
-    if s.favor == RF.PROTOCOL
-)
-user_error = sum(
-    float(s.error) for s in pipeline
-    if s.favor == RF.USER
-)
+prot_error = sum(float(s.error) for s in pipeline if s.favor == RF.PROTOCOL)
+user_error = sum(float(s.error) for s in pipeline if s.favor == RF.USER)
 net_error = prot_error + user_error
 mismatches = [s for s in pipeline if not s.direction_correct]
 
 print()
-print(f"  Protocol-favoring error: {prot_error:+.2f} wei "
-      f"({sum(1 for s in pipeline if s.favor == RF.PROTOCOL)} steps)")
-print(f"  User-favoring error:     {user_error:+.2f} wei "
-      f"({sum(1 for s in pipeline if s.favor == RF.USER)} steps)")
+print(
+    f"  Protocol-favoring error: {prot_error:+.2f} wei "
+    f"({sum(1 for s in pipeline if s.favor == RF.PROTOCOL)} steps)"
+)
+print(
+    f"  User-favoring error:     {user_error:+.2f} wei "
+    f"({sum(1 for s in pipeline if s.favor == RF.USER)} steps)"
+)
 print(f"  NET error:               {net_error:+.2f} wei")
 if mismatches:
     for m in mismatches:
@@ -399,7 +425,8 @@ h_chain = concrete_axioms.hypothesis(
     expr=sympy.Lt(sympy.Abs(total_error), Integer(5)),
 )
 builder = ProofBuilder(
-    concrete_axioms, h_chain.name,
+    concrete_axioms,
+    h_chain.name,
     name="dir_chain_proof",
     claim="5-step directional error bounded, all correctly directed",
 )
@@ -407,8 +434,10 @@ for lem in dir_lemmas:
     builder = builder.add_lemma(lem)
 chain_bundle = seal(concrete_axioms, h_chain, builder.build())
 
-print(f"\nProved: |cumulative error| < 5 wei, "
-      f"direction verified ({len(dir_lemmas)} lemmas)")
+print(
+    f"\nProved: |cumulative error| < 5 wei, "
+    f"direction verified ({len(dir_lemmas)} lemmas)"
+)
 print(f"Bundle: {chain_bundle.bundle_hash[:24]}...")
 
 
@@ -423,8 +452,10 @@ heading("6. Decimal mismatch: USDC (6 dec) vs WETH (18 dec)")
 # you get a number that's off by 10^12.
 
 pool_6_18 = DecimalAwarePool(
-    rx_name="USDC", ry_name="WETH",
-    decimals_x=6, decimals_y=18,
+    rx_name="USDC",
+    ry_name="WETH",
+    decimals_x=6,
+    decimals_y=18,
 )
 
 usdc_reserves = Integer(1_000_000) * Integer(10) ** 6
@@ -434,8 +465,10 @@ naive_price = usdc_reserves / weth_reserves
 correct_price = pool_6_18.normalize_x(usdc_reserves) / weth_reserves
 
 print("Pool: 1,000,000 USDC / 500 WETH")
-print(f"Normalization factor: 10^{pool_6_18.decimals_y - pool_6_18.decimals_x}"
-      f" = {pool_6_18.norm_x_to_y}")
+print(
+    f"Normalization factor: 10^{pool_6_18.decimals_y - pool_6_18.decimals_x}"
+    f" = {pool_6_18.norm_x_to_y}"
+)
 print()
 print(f"Naive price   (no normalization): {float(naive_price):.2e}")
 print(f"Correct price (with norm):        {float(correct_price):.0f}")
@@ -447,8 +480,10 @@ h_norm = concrete_axioms.hypothesis(
 )
 norm_script = (
     ProofBuilder(
-        concrete_axioms, h_norm.name,
-        name="norm_proof", claim="USDC→WETH normalization is 10^12",
+        concrete_axioms,
+        h_norm.name,
+        name="norm_proof",
+        claim="USDC→WETH normalization is 10^12",
     )
     .add_lemma(pool_6_18.normalization_factor_lemma(name="factor"))
     .build()
@@ -469,7 +504,11 @@ heading("7. Final: composed audit safety bundle")
 
 fee_bundle = fee_complement_positive(pool_axioms, fee)
 product_bundle = amm_product_nondecreasing(
-    pool_axioms, Rx, Ry, fee, dx,
+    pool_axioms,
+    Rx,
+    Ry,
+    fee,
+    dx,
 )
 
 h_audit = pool_axioms.hypothesis(
@@ -480,7 +519,8 @@ h_audit = pool_axioms.hypothesis(
 
 audit_script = (
     ProofBuilder(
-        pool_axioms, h_audit.name,
+        pool_axioms,
+        h_audit.name,
         name="amm_audit",
         claim="AMM swap is safe: positive output, growing invariant",
     )

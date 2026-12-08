@@ -179,9 +179,10 @@ def _has_fixed_point_pattern(expr: sympy.Basic) -> bool:
     """
     if isinstance(expr, sympy.floor):
         inner = expr.args[0]
-        has_mul = isinstance(inner, sympy.Mul) and sum(
-            1 for a in inner.args if not isinstance(a, sympy.Number)
-        ) >= 2
+        has_mul = (
+            isinstance(inner, sympy.Mul)
+            and sum(1 for a in inner.args if not isinstance(a, sympy.Number)) >= 2
+        )
         has_div = _has_scaling_division(inner)
         if has_mul and has_div:
             return True
@@ -189,7 +190,8 @@ def _has_fixed_point_pattern(expr: sympy.Basic) -> bool:
 
 
 def _collect_integer_advisories(
-    expr: sympy.Basic, *extra_exprs: sympy.Basic,
+    expr: sympy.Basic,
+    *extra_exprs: sympy.Basic,
 ) -> list[str]:
     """Collect all applicable integer/fixed-point advisories for expressions."""
     advisories: list[str] = []
@@ -393,8 +395,7 @@ def _verify_lemma_impl(lemma: Lemma) -> LemmaResult:
             except (TypeError, AttributeError, RecursionError) as exc:
                 passed = False
                 advisories.append(
-                    f"Error evaluating {type(subject).__name__}.{prop_name}: "
-                    f"{exc}"
+                    f"Error evaluating {type(subject).__name__}.{prop_name}: {exc}"
                 )
 
             return LemmaResult(
@@ -587,9 +588,7 @@ def verify_proof(
             LemmaResult(
                 lemma_name=f"import:{bundle.hypothesis.name}",
                 passed=passed,
-                error=(
-                    sub_result.failure_summary if not passed else None
-                ),
+                error=(sub_result.failure_summary if not passed else None),
                 advisories=sub_result.advisories,
             )
         )
@@ -617,9 +616,7 @@ def verify_proof(
                 status=ProofStatus.FAILED,
                 proof_hash=hash_proof(script),
                 lemma_results=tuple(lemma_results),
-                failure_summary=(
-                    f"Lemma '{lemma.name}' failed: {result.error}"
-                ),
+                failure_summary=(f"Lemma '{lemma.name}' failed: {result.error}"),
             )
 
     # Aggregate advisories from all results

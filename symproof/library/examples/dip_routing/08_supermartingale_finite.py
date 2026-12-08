@@ -43,8 +43,8 @@ import sympy
 from symproof import Axiom, AxiomSet, LemmaKind, ProofBuilder, seal
 
 # ─── Symbols ────────────────────────────────────────────────────
-Y_0 = sympy.Symbol("Y_0", nonnegative=True)      # starting value
-delta = sympy.Symbol("delta", positive=True)       # minimum descent per step
+Y_0 = sympy.Symbol("Y_0", nonnegative=True)  # starting value
+delta = sympy.Symbol("delta", positive=True)  # minimum descent per step
 N = sympy.Symbol("N", positive=True, integer=True)  # number of descent steps
 
 # ─── Axioms ─────────────────────────────────────────────────────
@@ -173,6 +173,7 @@ script = (
     )
     .build()
 )
+
 
 def make_supermartingale_bundle():
     """Build and return the supermartingale finite-time foundation bundle."""

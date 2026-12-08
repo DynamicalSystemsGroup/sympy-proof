@@ -334,7 +334,9 @@ class ReservePairType(CompositeType):
         return floor(self.ry * dx / (self.rx + dx))
 
     def swap_output_with_fee(
-        self, dx: SympyExpr, fee: SympyExpr,
+        self,
+        dx: SympyExpr,
+        fee: SympyExpr,
     ) -> SympyExpr:
         """Swap output with fee: ``Ry * net / (Rx + net)``.
 
@@ -344,7 +346,10 @@ class ReservePairType(CompositeType):
         return self.ry * net / (self.rx + net)
 
     def post_swap_reserves(
-        self, dx: SympyExpr, *, integer: bool = False,
+        self,
+        dx: SympyExpr,
+        *,
+        integer: bool = False,
     ) -> tuple[SympyExpr, SympyExpr]:
         """Post-swap reserves ``(Rx + dx, Ry - dy)``.
 
@@ -354,7 +359,10 @@ class ReservePairType(CompositeType):
         return (self.rx + dx, self.ry - dy)
 
     def post_swap_k(
-        self, dx: SympyExpr, *, integer: bool = False,
+        self,
+        dx: SympyExpr,
+        *,
+        integer: bool = False,
     ) -> SympyExpr:
         """Post-swap product: ``(Rx + dx) * (Ry - dy)``."""
         rx_new, ry_new = self.post_swap_reserves(dx, integer=integer)

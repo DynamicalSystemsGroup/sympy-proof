@@ -71,10 +71,7 @@ def constant_acceleration(
             sympy.Eq(v_t, v0 + a * t),
             sympy.Eq(a_t, a),
         ),
-        description=(
-            "Constant acceleration kinematics: "
-            "v(t) = v0 + a*t and a(t) = a"
-        ),
+        description=("Constant acceleration kinematics: v(t) = v0 + a*t and a(t) = a"),
     )
 
     script = (
@@ -316,8 +313,7 @@ def shm_energy_conservation(
             expr=dE_dt,
             expected=sympy.Integer(0),
             description=(
-                "d/dt[(1/2)*m*v^2 + (1/2)*k*x^2] = 0 "
-                "after substituting k = m*omega^2"
+                "d/dt[(1/2)*m*v^2 + (1/2)*k*x^2] = 0 after substituting k = m*omega^2"
             ),
         )
         .build()

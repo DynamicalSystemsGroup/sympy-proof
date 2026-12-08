@@ -226,8 +226,10 @@ def lyapunov_stability(
                 expr=entry,
                 expected=sympy.Integer(0),
                 depends_on=(
-                    [f"L_{i}{j - 1}_zero"] if j > 0
-                    else [f"L_{i - 1}{n - 1}_zero"] if i > 0
+                    [f"L_{i}{j - 1}_zero"]
+                    if j > 0
+                    else [f"L_{i - 1}{n - 1}_zero"]
+                    if i > 0
                     else []
                 ),
                 description=f"Residual entry ({i},{j}) = 0",
@@ -396,8 +398,7 @@ def quadratic_invariant(
     """
     # Compute Lie derivative: sum of (dV/dx_i) * (dx_i/dt)
     V_dot = sum(
-        sympy.diff(V, xi) * fi
-        for xi, fi in zip(state_symbols, state_dots, strict=True)
+        sympy.diff(V, xi) * fi for xi, fi in zip(state_symbols, state_dots, strict=True)
     )
     with evaluation():
         V_dot_simplified = sympy.simplify(V_dot)
@@ -477,13 +478,19 @@ def closed_loop_stability(
 
     if order == 2:
         return hurwitz_second_order(
-            axiom_set, a2=coeffs[0], a1=coeffs[1], a0=coeffs[2],
+            axiom_set,
+            a2=coeffs[0],
+            a1=coeffs[1],
+            a0=coeffs[2],
             assumptions=asm,
         )
     if order == 3:
         return hurwitz_third_order(
             axiom_set,
-            a3=coeffs[0], a2=coeffs[1], a1=coeffs[2], a0=coeffs[3],
+            a3=coeffs[0],
+            a2=coeffs[1],
+            a1=coeffs[2],
+            a0=coeffs[3],
             assumptions=asm,
         )
     raise ValueError(
@@ -551,9 +558,7 @@ def lyapunov_from_system(
 
     solution = sympy.solve(equations, list(p_syms.values()))
     if not solution:
-        raise ValueError(
-            "Lyapunov equation has no solution — system may be unstable."
-        )
+        raise ValueError("Lyapunov equation has no solution — system may be unstable.")
 
     P_solved = P_sym.subs(solution)
     with evaluation():
@@ -653,9 +658,7 @@ def gain_margin(
     """
     asm = assumptions or {}
     if len(open_loop_char_coeffs) != 3:
-        raise ValueError(
-            "gain_margin requires exactly 3 coefficients [a3, a2, a1]"
-        )
+        raise ValueError("gain_margin requires exactly 3 coefficients [a3, a2, a1]")
 
     a3, a2, a1 = open_loop_char_coeffs
     K_crit = a1 * a2 / a3

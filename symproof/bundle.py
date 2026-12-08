@@ -27,6 +27,7 @@ from symproof.verification import _build_q_context, verify_proof
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+
 class ContradictionError(Exception):
     """Raised when both H and ~H are proved under the same axiom set."""
 
@@ -84,10 +85,7 @@ def _check_foundations(
     foundations should be marked ``inherited=True`` for traceability.
     """
     downstream_by_name = {a.name: a for a in axiom_set.axioms}
-    downstream_by_expr = {
-        canonical_srepr(a.expr): a.name
-        for a in axiom_set.axioms
-    }
+    downstream_by_expr = {canonical_srepr(a.expr): a.name for a in axiom_set.axioms}
 
     for foundation_bundle, axiom_name in foundations:
         # Check the justified axiom exists
@@ -191,9 +189,7 @@ def _assumption_covered_by_axiom(
         # Check if axiom expression implies the assumption
         try:
             with evaluation():
-                implied = sympy.simplify(
-                    sympy.Implies(axiom.expr, expected_bare)
-                )
+                implied = sympy.simplify(sympy.Implies(axiom.expr, expected_bare))
             if implied is sympy.S.true:
                 return True
         except (TypeError, RecursionError, AttributeError):
@@ -265,8 +261,7 @@ def _audit_load_bearing(
 
             for lemma in script.lemmas:
                 if sym not in lemma.expr.free_symbols and (
-                    lemma.expected is None
-                    or sym not in lemma.expected.free_symbols
+                    lemma.expected is None or sym not in lemma.expected.free_symbols
                 ):
                     continue
 
@@ -354,13 +349,9 @@ def _build_assumption_report(axiom_set: AxiomSet) -> tuple[str, ...]:
     for a in inherited:
         cite = f" (from: {a.citation.source})" if a.citation else ""
         if a.expr is sympy.S.true:
-            report.append(
-                f"[ASSUMPTIONS] INHERITED (external): '{a.name}'{cite}"
-            )
+            report.append(f"[ASSUMPTIONS] INHERITED (external): '{a.name}'{cite}")
         else:
-            report.append(
-                f"[ASSUMPTIONS] INHERITED: '{a.name}' assumes {a.expr}{cite}"
-            )
+            report.append(f"[ASSUMPTIONS] INHERITED: '{a.name}' assumes {a.expr}{cite}")
 
     for a in external:
         if not a.inherited:

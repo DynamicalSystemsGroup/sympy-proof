@@ -176,9 +176,7 @@ def latex_lemma(
     # Main expression
     if lemma.rule:
         # INFERENCE: show the rule being applied
-        lines.append(
-            rf"  \emph{{Rule:}} {_escape(lemma.rule)}"
-        )
+        lines.append(rf"  \emph{{Rule:}} {_escape(lemma.rule)}")
     elif lemma.property_name:
         # PROPERTY: show "subject.property_name" for readability
         lines.append(
@@ -261,18 +259,12 @@ def _latex_imported_bundle(
 
     # Show the lemma chain inside this imported bundle
     if bundle.proof.lemmas:
-        lemma_names = ", ".join(
-            _escape(lem.name) for lem in bundle.proof.lemmas
-        )
-        lines.append(
-            rf"{indent}  \par \emph{{Proof chain:}} {lemma_names}"
-        )
+        lemma_names = ", ".join(_escape(lem.name) for lem in bundle.proof.lemmas)
+        lines.append(rf"{indent}  \par \emph{{Proof chain:}} {lemma_names}")
 
     # Recurse into sub-imports
     if bundle.proof.imported_bundles:
-        lines.append(
-            rf"{indent}  \par \emph{{Built on:}}"
-        )
+        lines.append(rf"{indent}  \par \emph{{Built on:}}")
         lines.append(rf"{indent}  \begin{{itemize}}")
         for sub in bundle.proof.imported_bundles:
             lines.append(_latex_imported_bundle(sub, depth=depth + 2))
@@ -346,9 +338,7 @@ def latex_bundle(bundle: ProofBundle) -> str:
 
     # Title
     lines.append(rf"\section*{{Proof: {_escape(proof.name)}}}")
-    lines.append(
-        rf"\textbf{{Claim:}} {_escape(proof.claim)} \\"
-    )
+    lines.append(rf"\textbf{{Claim:}} {_escape(proof.claim)} \\")
     lines.append(
         rf"\textbf{{Status:}} \textsc{{{result.status.value.lower()}}}"
         rf" \quad \texttt{{{_hash_short(bundle.bundle_hash)}}}"
@@ -423,9 +413,7 @@ def latex_bundle(bundle: ProofBundle) -> str:
     # Hash footer
     lines.append(r"\vspace{1em}")
     lines.append(r"\noindent\rule{\textwidth}{0.4pt}")
-    lines.append(
-        rf"\texttt{{bundle\_hash: {bundle.bundle_hash}}}"
-    )
+    lines.append(rf"\texttt{{bundle\_hash: {bundle.bundle_hash}}}")
 
     return "\n".join(lines)
 

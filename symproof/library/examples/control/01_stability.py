@@ -47,9 +47,9 @@ s = sympy.Symbol("s")
 #   Closed-loop char poly: J·s² + Kd·s + Kp
 #   Hurwitz iff J > 0, Kd > 0, Kp > 0
 
-J = sympy.Symbol("J", positive=True)      # moment of inertia [kg·m²]
-Kp = sympy.Symbol("Kp", positive=True)    # proportional gain [N·m/rad]
-Kd = sympy.Symbol("Kd", positive=True)    # derivative gain [N·m·s/rad]
+J = sympy.Symbol("J", positive=True)  # moment of inertia [kg·m²]
+Kp = sympy.Symbol("Kp", positive=True)  # proportional gain [N·m/rad]
+Kd = sympy.Symbol("Kd", positive=True)  # derivative gain [N·m·s/rad]
 
 axioms = AxiomSet(
     name="satellite_attitude_pd",

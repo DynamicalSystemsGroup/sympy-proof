@@ -28,8 +28,11 @@ a = sympy.Symbol("a")
 axioms = AxiomSet(
     name="constant_force",
     axioms=(
-        Axiom(name="newton_second_law", expr=sympy.Eq(F, m * a),
-              description="F = ma (Newton's second law)"),
+        Axiom(
+            name="newton_second_law",
+            expr=sympy.Eq(F, m * a),
+            description="F = ma (Newton's second law)",
+        ),
     ),
 )
 

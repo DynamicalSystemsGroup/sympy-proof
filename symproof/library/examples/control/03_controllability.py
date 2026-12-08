@@ -55,8 +55,8 @@ from symproof.library.control import controllability_rank, observability_rank
 #     Gyroscope:    measures omega       → C = [[0, 1]]
 #     Both:         measures both        → C = [[1,0],[0,1]]
 
-A = sympy.Matrix([[0, 1], [0, 0]])     # double integrator (free rigid body)
-B = sympy.Matrix([[0], [1]])            # normalized (J = 1 for simplicity)
+A = sympy.Matrix([[0, 1], [0, 0]])  # double integrator (free rigid body)
+B = sympy.Matrix([[0], [1]])  # normalized (J = 1 for simplicity)
 
 axioms = AxiomSet(
     name="spacecraft_adcs",

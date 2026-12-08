@@ -46,12 +46,12 @@ from symproof import Axiom, AxiomSet, LemmaKind, ProofBuilder, seal
 t = sympy.Symbol("t", positive=True, integer=True)
 
 # Lyapunov / optimality gap
-V_t = sympy.Symbol("V_t", nonnegative=True)       # h(lam*) - h(lam_t)
-V_0 = sympy.Symbol("V_0", nonnegative=True)       # initial gap
+V_t = sympy.Symbol("V_t", nonnegative=True)  # h(lam*) - h(lam_t)
+V_0 = sympy.Symbol("V_0", nonnegative=True)  # initial gap
 
 # Gradient and bound
-grad_sq = sympy.Symbol("g_sq", nonnegative=True)   # ||grad h||^2
-gamma = sympy.Symbol("gamma", positive=True)        # gradient bound (Lemma 2)
+grad_sq = sympy.Symbol("g_sq", nonnegative=True)  # ||grad h||^2
+gamma = sympy.Symbol("gamma", positive=True)  # gradient bound (Lemma 2)
 
 # Step size
 eps = 1 / t  # epsilon_t = 1/t (Robbins-Monro)
@@ -209,6 +209,7 @@ script = (
     )
     .build()
 )
+
 
 def make_flam_bundle():
     """Build and return the Flam convergence foundation bundle."""

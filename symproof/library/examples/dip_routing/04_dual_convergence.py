@@ -89,7 +89,9 @@ axioms = AxiomSet(
             name="lyapunov_nonneg",
             expr=V_t >= 0,
             inherited=True,
-            citation=Citation(source="Flam 2004, Optimization under uncertainty using momentum"),
+            citation=Citation(
+                source="Flam 2004, Optimization under uncertainty using momentum"
+            ),
             description=(
                 "Optimality gap V_t = h(lambda*) - h(lambda_t) >= 0. "
                 "Required by Flam's convergence argument."
@@ -131,10 +133,11 @@ axioms = AxiomSet(
             name="initial_gap_nonneg",
             expr=sympy.Symbol("V_0") >= 0,
             inherited=True,
-            citation=Citation(source="Flam 2004, Optimization under uncertainty using momentum"),
+            citation=Citation(
+                source="Flam 2004, Optimization under uncertainty using momentum"
+            ),
             description=(
-                "Initial optimality gap V_0 >= 0. "
-                "Required by Flam's convergence."
+                "Initial optimality gap V_0 >= 0. Required by Flam's convergence."
             ),
         ),
         Axiom(
@@ -168,8 +171,8 @@ hypothesis = axioms.hypothesis(
 #   (a) sum_{t=1}^{inf} 1/t = inf   (harmonic series diverges)
 #   (b) sum_{t=1}^{inf} 1/t^2 < inf (Basel problem: pi^2/6)
 
-harmonic = sympy.summation(1 / t, (t, 1, sympy.oo))     # = oo
-basel = sympy.summation(1 / t**2, (t, 1, sympy.oo))      # = pi^2/6
+harmonic = sympy.summation(1 / t, (t, 1, sympy.oo))  # = oo
+basel = sympy.summation(1 / t**2, (t, 1, sympy.oo))  # = pi^2/6
 
 script = (
     ProofBuilder(
@@ -212,7 +215,9 @@ script = (
 
 flam_foundation = make_flam_bundle()
 bundle = seal(
-    axioms, hypothesis, script,
+    axioms,
+    hypothesis,
+    script,
     foundations=[(flam_foundation, "flam_theorem")],
 )
 

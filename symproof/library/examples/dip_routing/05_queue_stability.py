@@ -54,21 +54,21 @@ make_supermartingale_bundle = _mod_08.make_supermartingale_bundle
 
 # ─── Symbols ────────────────────────────────────────────────────
 # Queue and flow variables (per-component, scalar analysis)
-q_t = sympy.Symbol("q_t", nonnegative=True)      # queue at time t
-a_t = sympy.Symbol("a_t", nonnegative=True)       # arrivals at time t
-R_out = sympy.Symbol("R_out", nonnegative=True)   # total outgoing rate
-R_in = sympy.Symbol("R_in", nonnegative=True)     # total incoming rate
-xi = sympy.Symbol("xi", positive=True)            # strictness parameter
+q_t = sympy.Symbol("q_t", nonnegative=True)  # queue at time t
+a_t = sympy.Symbol("a_t", nonnegative=True)  # arrivals at time t
+R_out = sympy.Symbol("R_out", nonnegative=True)  # total outgoing rate
+R_in = sympy.Symbol("R_in", nonnegative=True)  # total incoming rate
+xi = sympy.Symbol("xi", positive=True)  # strictness parameter
 
 # At optimal dual variables, the gradient vanishing condition (eq. 11 = 0)
 # gives: R*_out - R*_in = a + xi  (expected net outflow exceeds inflow)
-a_bar = sympy.Symbol("a_bar", nonnegative=True)   # mean arrival rate
+a_bar = sympy.Symbol("a_bar", nonnegative=True)  # mean arrival rate
 R_out_star = sympy.Symbol("R_out_star", nonnegative=True)  # optimal outflow
-R_in_star = sympy.Symbol("R_in_star", nonnegative=True)    # optimal inflow
+R_in_star = sympy.Symbol("R_in_star", nonnegative=True)  # optimal inflow
 
 # Symbols inherited from supermartingale foundation (08)
-Y_0 = sympy.Symbol("Y_0", nonnegative=True)   # starting process value
-delta = sympy.Symbol("delta", positive=True)    # minimum descent per step
+Y_0 = sympy.Symbol("Y_0", nonnegative=True)  # starting process value
+delta = sympy.Symbol("delta", positive=True)  # minimum descent per step
 
 # ─── Queue evolution (eq. 2) ────────────────────────────────────
 # q_{t+1} = [q_t + a_t + R_in - R_out]^+
@@ -113,8 +113,7 @@ axioms = AxiomSet(
             inherited=True,
             citation=Citation(
                 source=(
-                    "Solo & Kong 1995, Adaptive Signal Processing Algorithms, "
-                    "Thm E.7.4"
+                    "Solo & Kong 1995, Adaptive Signal Processing Algorithms, Thm E.7.4"
                 )
             ),
             description="The process Y_t is nonnegative. Required by Solo-Kong.",
@@ -125,8 +124,7 @@ axioms = AxiomSet(
             inherited=True,
             citation=Citation(
                 source=(
-                    "Solo & Kong 1995, Adaptive Signal Processing Algorithms, "
-                    "Thm E.7.4"
+                    "Solo & Kong 1995, Adaptive Signal Processing Algorithms, Thm E.7.4"
                 )
             ),
             description=(
@@ -222,7 +220,9 @@ script = (
 
 supermartingale_foundation = make_supermartingale_bundle()
 bundle = seal(
-    axioms, hypothesis, script,
+    axioms,
+    hypothesis,
+    script,
     foundations=[(supermartingale_foundation, "supermartingale_convergence")],
 )
 

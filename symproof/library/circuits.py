@@ -138,16 +138,14 @@ def circuit_equivalence(
                 b_val = bool(circuit_b.subs(assignment))
             if a_val != b_val:
                 raise ValueError(
-                    f"Circuits differ at inputs {assignment}: "
-                    f"A={a_val}, B={b_val}"
+                    f"Circuits differ at inputs {assignment}: A={a_val}, B={b_val}"
                 )
 
     hyp = axiom_set.hypothesis(
         "circuits_equivalent",
         expr=sympy.S.true,
         description=(
-            f"Circuits are functionally equivalent over "
-            f"{len(variables)} variables"
+            f"Circuits are functionally equivalent over {len(variables)} variables"
         ),
     )
 
@@ -161,14 +159,15 @@ def circuit_equivalence(
         .lemma(
             "logical_equivalence",
             LemmaKind.BOOLEAN,
-            expr=sympy.Equivalent(circuit_a, circuit_b) if equiv is sympy.true
+            expr=sympy.Equivalent(circuit_a, circuit_b)
+            if equiv is sympy.true
             else sympy.S.true,
             description=(
                 f"simplify_logic(Equivalent(A, B)) = {equiv}"
                 if equiv is sympy.true
                 else (
                     f"Exhaustive truth table comparison: all "
-                    f"{2**len(variables)} rows match"
+                    f"{2 ** len(variables)} rows match"
                 )
             ),
         )

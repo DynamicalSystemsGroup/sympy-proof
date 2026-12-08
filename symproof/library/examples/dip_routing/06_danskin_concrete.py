@@ -43,9 +43,9 @@ from symproof import Axiom, AxiomSet
 from symproof.library.envelope import envelope_theorem
 
 # ─── Symbols ────────────────────────────────────────────────────
-r = sympy.Symbol("r", nonnegative=True)       # routing rate
-lam = sympy.Symbol("lambda")                   # dual variable (priority)
-beta = sympy.Symbol("beta", positive=True)     # linear reward coefficient
+r = sympy.Symbol("r", nonnegative=True)  # routing rate
+lam = sympy.Symbol("lambda")  # dual variable (priority)
+beta = sympy.Symbol("beta", positive=True)  # linear reward coefficient
 
 # ─── Concrete objective (eq. 35 from the paper) ────────────────
 # f(r, lambda) = -(1/2) r^2 + beta * r + lambda * r
@@ -71,6 +71,7 @@ axioms = AxiomSet(
         ),
     ),
 )
+
 
 def make_danskin_bundle():
     """Build and return the Danskin envelope theorem bundle for the DIP quadratic."""

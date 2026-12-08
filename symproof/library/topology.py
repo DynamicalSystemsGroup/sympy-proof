@@ -254,9 +254,7 @@ def verify_boundary(
         actual = S.boundary
 
     if actual != expected_boundary:
-        raise ValueError(
-            f"Boundary of {S} is {actual}, not {expected_boundary}."
-        )
+        raise ValueError(f"Boundary of {S} is {actual}, not {expected_boundary}.")
 
     hyp = axiom_set.hypothesis(
         "boundary_verified",
@@ -399,7 +397,7 @@ def intermediate_value(
         )
 
     # Get a specific root for the proof
-    root = next(iter(roots)) if hasattr(roots, '__iter__') else roots
+    root = next(iter(roots)) if hasattr(roots, "__iter__") else roots
 
     hyp = axiom_set.hypothesis(
         "ivt_root_exists",
@@ -482,7 +480,7 @@ def extreme_value(
 
         # Evaluate at all candidates
         candidates = [a, b]
-        if critical is not sympy.S.EmptySet and hasattr(critical, '__iter__'):
+        if critical is not sympy.S.EmptySet and hasattr(critical, "__iter__"):
             candidates.extend(list(critical))
 
         values = [(c, sympy.simplify(f.subs(x, c))) for c in candidates]
@@ -520,7 +518,7 @@ def extreme_value(
         "max_verified",
         LemmaKind.BOOLEAN,
         expr=sympy.S.true,
-        depends_on=[f"eval_{len(values)-1}"],
+        depends_on=[f"eval_{len(values) - 1}"],
         description=f"Maximum value {max_val} at x = {max_pt}",
     )
     builder = builder.lemma(

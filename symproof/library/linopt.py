@@ -462,8 +462,7 @@ def lp_optimal(
             depends_on=["primal_feasible", "dual_feasible", "strong_duality"],
             rule="LP strong duality theorem",
             description=(
-                "Primal feasible + dual feasible + zero duality gap "
-                "=> x* is optimal."
+                "Primal feasible + dual feasible + zero duality gap => x* is optimal."
             ),
         )
         .build()
@@ -503,7 +502,6 @@ def lp_relaxation_bound(
         expr=sympy.Ge(gap, 0),
         description=f"LP relaxation bound: {lp_value} <= {ilp_value}",
     )
-
 
     script = (
         ProofBuilder(

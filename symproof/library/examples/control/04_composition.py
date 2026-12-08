@@ -56,8 +56,8 @@ from symproof.library.control import (
 #   B = [[0], [1]]
 #   C = [[1, 0]]
 
-k = sympy.Symbol("k", positive=True)   # stiffness
-c = sympy.Symbol("c", positive=True)   # damping
+k = sympy.Symbol("k", positive=True)  # stiffness
+c = sympy.Symbol("c", positive=True)  # damping
 
 A = sympy.Matrix([[0, 1], [-k, -c]])
 B = sympy.Matrix([[0], [1]])
@@ -101,7 +101,8 @@ hypothesis = axioms.hypothesis(
 
 script = (
     ProofBuilder(
-        axioms, hypothesis.name,
+        axioms,
+        hypothesis.name,
         name="isolator_verification",
         claim="Vibration isolator: controllable + observable + stable",
     )
@@ -124,8 +125,7 @@ print(f"   {bundle.proof_result.status.value}")
 print(f"   Hash: {bundle.bundle_hash}")
 print(f"   Imported: {len(script.imported_bundles)} sub-proofs")
 n_import = sum(
-    1 for lr in bundle.proof_result.lemma_results
-    if lr.lemma_name.startswith("import:")
+    1 for lr in bundle.proof_result.lemma_results if lr.lemma_name.startswith("import:")
 )
 n_local = len(bundle.proof_result.lemma_results) - n_import
 print(f"   Verified: {n_import} import(s) + {n_local} local lemma(s)")

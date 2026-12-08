@@ -286,7 +286,9 @@ def kl_divergence(
             if p == 0:
                 continue
             if q == 0:
-                raise ValueError("Q has zero probability where P is nonzero (KL undefined).")
+                raise ValueError(
+                    "Q has zero probability where P is nonzero (KL undefined)."
+                )
             terms.append(p * sympy.log(p / q, 2))
         D = sympy.simplify(sum(terms)) if terms else sympy.Integer(0)
 

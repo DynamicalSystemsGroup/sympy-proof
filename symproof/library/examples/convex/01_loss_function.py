@@ -45,7 +45,7 @@ from symproof.library.convex import convex_scalar
 # is the constant 2.
 
 y_hat = sympy.Symbol("y_hat", real=True)
-squared_error = (1 - y_hat)**2  # y=1 fixed for simplicity
+squared_error = (1 - y_hat) ** 2  # y=1 fixed for simplicity
 
 trivial = AxiomSet(
     name="loss_functions",
@@ -77,7 +77,9 @@ pos_axioms = AxiomSet(
 )
 
 ce_bundle = convex_scalar(
-    pos_axioms, -sympy.log(p), p,
+    pos_axioms,
+    -sympy.log(p),
+    p,
     assumptions={"p": {"positive": True}},
 )
 print("\nNeg-log-likelihood: -log(p)")
@@ -97,7 +99,9 @@ barrier_axioms = AxiomSet(
 )
 
 barrier_bundle = convex_scalar(
-    barrier_axioms, -sympy.log(x), x,
+    barrier_axioms,
+    -sympy.log(x),
+    x,
     assumptions={"x": {"positive": True}},
 )
 print("\nLog-barrier: -log(x)")
@@ -116,7 +120,7 @@ print(f"  Convex? {barrier_bundle.proof_result.status.value}")
 print("\nFailure case: x³")
 print("  f''(x) = 6x — negative for x < 0, not globally convex")
 try:
-    cubic_bundle = convex_scalar(trivial, sympy.Symbol("x")**3, sympy.Symbol("x"))
+    cubic_bundle = convex_scalar(trivial, sympy.Symbol("x") ** 3, sympy.Symbol("x"))
     print("  ERROR: should have been rejected!")
 except ValueError:
     print("  Correctly REJECTED by seal()")
