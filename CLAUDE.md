@@ -4,6 +4,8 @@
 
 `symproof` — deterministic proof writing with SymPy. Declare axioms, bind hypotheses, build lemma chains, and seal reproducible hashed proof bundles.
 
+**Positioning:** "business-casual" verification in service of *validation*: interpretable, low-friction, interoperable with numerical tools. It is not a proof assistant; it complements interactive theorem provers (e.g. Lean, Coq/Rocq, Isabelle). Sealed bundles are reproducible CAS-backed evidence, not kernel-checked proofs. Don't describe them as "formally verified". See README "Why symproof".
+
 - **Import**: `import symproof`
 - **Dependencies**: `sympy>=1.12`, `pydantic>=2.0`
 - **Python**: `>=3.12`
